@@ -5,7 +5,7 @@ const Vote = (() => {
   const cfg = window.ADEDO_CONFIG || {};
   const remote = !!(cfg.supabaseUrl && cfg.supabaseKey);
   // lê JSON do localStorage sem quebrar o jogo se o valor estiver corrompido (ou o storage bloqueado)
-  const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+  const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   // chave nova (sb_publishable_…) vai só no header apikey; a antiga (JWT "eyJ…") também no Authorization
   const H = { apikey: cfg.supabaseKey, "Content-Type": "application/json",
     ...(String(cfg.supabaseKey || "").startsWith("eyJ") ? { Authorization: "Bearer " + cfg.supabaseKey } : {}) };
@@ -24,7 +24,7 @@ const Vote = (() => {
       try {
         // contagem agregada no servidor (RPC vote_tally): não expõe o id dos votantes e não sofre o corte de 1000 linhas
         const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/vote_tally`, { method: "POST", headers: H, body: JSON.stringify({ d_from: from, d_to: to }) });
-        if (r.ok) for (const v of await r.json()) { (out[v.day] ||= {})[v.letter] = Number(v.n); }
+        if (r.ok) for (const v of await r.json()) { (out[v.day] = out[v.day] || {})[v.letter] = Number(v.n); }
       } catch (e) { console.warn("votação offline", e); }
       return out;
     }

@@ -12,7 +12,7 @@
 <meta property="og:title" content="Adedo — a maior adedanha do Brasil">
 <meta property="og:description" content="Uma letra por dia, seis categorias, o mais rápido que der. Quanto mais rara a resposta, mais pontos.">
 <meta property="og:url" content="https://adedobr.github.io/">
-<meta property="og:image" content="https://adedobr.github.io/og.png">
+<meta property="og:image" content="https://adedobr.github.io/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <link rel="canonical" href="https://adedobr.github.io/">
@@ -32,10 +32,10 @@
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{background:var(--paper)}
-  body{overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;
+  html{background:var(--paper);overscroll-behavior-y:none}
+  body{overflow-x:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;
     min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
-  body[data-s=intro]{background:radial-gradient(circle at 50% 30%,var(--navy2) 0%,var(--navy) 62%) fixed var(--navy);color:var(--paper)}
+  body[data-s=intro]{background:radial-gradient(circle at 50% 30%,var(--navy2) 0%,var(--navy) 62%) var(--navy);color:var(--paper)}
   body[data-s=post]{background:var(--bar);color:var(--cream)}
   html:has(body[data-s=intro]){background:var(--navy)} html:has(body[data-s=post]){background:var(--bar)}
   .hidden{display:none!important}
@@ -355,7 +355,7 @@
 
 <script src="data.js?v=50"></script>
 <script src="config.js?v=16"></script>
-<script src="vote.js?v=17"></script>
+<script src="vote.js?v=18"></script>
 <script src="sorteio.js?v=12"></script>
 <script>
 const DICT = new Set(DICT_RAW.split(" "));
@@ -404,7 +404,7 @@ const CLASH_MAX = 0.2;
 function retratoDe(CATS, META){
   const cats = Object.keys(CATS).filter(c => !META[c].fora);   // fora do sorteio (ex.: Bicho d'água, que vale dentro de Bicho)
   const por = {};   // por[c][L] = palavras da categoria c que começam com L
-  for (const c of cats) { por[c] = {}; for (const w of Object.keys(CATS[c])) (por[c][w[0]] ||= []).push(w); }
+  for (const c of cats) { por[c] = {}; for (const w of Object.keys(CATS[c])) (por[c][w[0]] = por[c][w[0]] || []).push(w); }
   const n = {}; for (const c of cats) { n[c] = {}; for (const L of ALFABETO) n[c][L] = (por[c][L] || []).length; }
   const clash = {};  // "a|b" -> letras em que a e b brigam
   for (let i = 0; i < cats.length; i++) for (let j = i + 1; j < cats.length; j++) {
@@ -462,12 +462,12 @@ function retratoFor(key){
 // depois de dias difíceis, letras difíceis ficam bem menos prováveis (sem regra fixa visível);
 // três difíceis seguidas nunca acontecem.
 const candidatesFor = (key, history) => {
-  const R = retratoFor(key), HARD = R.hard, isHard = l => (HARD[l] ?? 0) >= 0.7;   // ~30% mais difíceis
+  const R = retratoFor(key), HARD = R.hard, isHard = l => (HARD[l] != null ? HARD[l] : 0) >= 0.7;   // ~30% mais difíceis
   const r = rng(seedOf(key) ^ 0x9e3779b9);
   const y1 = history[history.length-1], y2 = history[history.length-2];
   let pool = [...R.letters].filter(l => !history.includes(l));
   if (isHard(y1) && isHard(y2)) pool = pool.filter(l => !isHard(l));
-  const cansaco = [1, 0.5, 0.25].reduce((s,k,i) => s + k * (HARD[history[history.length-1-i]] ?? 0.5), 0);
+  const cansaco = [1, 0.5, 0.25].reduce((s,k,i) => s + k * (HARD[history[history.length-1-i]] != null ? HARD[history[history.length-1-i]] : 0.5), 0);
   const peso = l => Math.exp(-1.6 * cansaco * HARD[l]) * (isHard(y1) && isHard(l) ? 0.25 : 1);
   // sorteio ponderado sem reposição (chave = u^(1/peso))
   return pool.map(l => [Math.pow(r(), 1 / peso(l)), l]).sort((a,b) => b[0]-a[0]).map(x => x[1]).slice(0,3);
@@ -589,7 +589,7 @@ let play = null;
 function start(resume){
   play = resume || {at: Date.now(), leaves: 0, ans: {}};
   if (resume) play.leaves = (play.leaves || 0) + 1;
-  play.ans ||= {};
+  play.ans = play.ans || {};
   leaves = play.leaves || 0;
   savePlay(play);
   $("intro").classList.add("hidden");
@@ -869,13 +869,15 @@ if (isDev) $("dev").innerHTML = `<a href="?d=${OFFSET+1}">avançar 1 dia →</a>
 // revelação da letra na plaqueta (0,6 s) e só então o relógio começa
 // novato: o primeiro VALENDO! abre as regras antes de revelar a letra (o relógio ainda não corre)
 let novato = false;
+// rola até o tutorial sem animação ("smooth" não rolava em alguns celulares)
+const irParaSheet = () => window.scrollTo(0, $("sheet").getBoundingClientRect().top + window.pageYOffset - 12);
 $("go").onclick = () => {
   if ($("go").disabled) return;
   if (novato) {
     novato = false;
     $("sheet").classList.remove("hidden"); $("howto").classList.add("hidden");
     $("go").textContent = "Entendi, valendo!";
-    $("sheet").scrollIntoView({behavior: "smooth", block: "start"});
+    irParaSheet();
     return;
   }
   $("go").disabled = true;
@@ -899,7 +901,7 @@ $("go").disabled = true;
   if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
   $("howto").classList.remove("hidden");
   $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras";
-    if (!s) $("sheet").scrollIntoView({behavior: "smooth", block: "start"}); };
+    if (!s) irParaSheet(); };
   try{ Object.keys(localStorage).filter(k => k.startsWith("adedo-play-") && k !== PLAY).forEach(k => localStorage.removeItem(k)); }catch(e){}
   let saved = null; try{ saved = localStorage.getItem("adedo-"+dayKey); }catch(e){}
   let savedRes = null;
