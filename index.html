@@ -7,17 +7,20 @@
 <!-- CSP: o GitHub Pages não deixa configurar cabeçalhos, então vai por meta. Só o próprio site + Supabase; sem frames, forms nem <base>. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Adedo — a maior adedanha do Brasil</title>
-<meta name="description" content="Uma letra por dia, seis categorias, o mais rápido que der. A adedanha (stop) diária do Brasil.">
+<meta name="description" content="A maior adedanha do Brasil: uma letra por dia, seis categorias, e quanto mais rara a resposta, mais pontos.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adedo — a maior adedanha do Brasil">
-<meta property="og:description" content="Uma letra por dia, seis categorias, o mais rápido que der. Quanto mais rara a resposta, mais pontos.">
+<meta property="og:description" content="A maior adedanha do Brasil: uma letra por dia, seis categorias, e quanto mais rara a resposta, mais pontos.">
+<meta property="og:site_name" content="Adedo">
 <meta property="og:url" content="https://adedobr.github.io/">
 <meta property="og:image" content="https://adedobr.github.io/og.png?v=2">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Placa amarela com a letra A ao lado do nome Adedo e do bordão A maior adedanha do Brasil">
 <meta property="og:locale" content="pt_BR">
 <link rel="canonical" href="https://adedobr.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e8b923'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%232b1a00'>A</text></svg>">
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var t=localStorage.getItem("adedo-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -130,9 +133,9 @@
   .fld::before{content:counter(f,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mut);padding-top:2px}
   .fld::before{grid-column:1;grid-row:1/span 2} .fld>label,.fld>input{grid-column:2}
   .fld.special::before{grid-row:2/span 2} .fld.special>.sptag{grid-row:1}
-  .fld label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);min-height:18px}
+  .fld label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);min-height:18px}
   .fld label>span:first-child{min-width:0}
-  .fld .st{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:none}
+  .fld .st{flex:0 1 auto;margin-left:auto;text-align:right;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:none}
   .st.ok{color:var(--blue)}
   .st.bad{color:var(--red);border:1px solid var(--red);padding:2px 6px;border-radius:4px;transform:rotate(-3deg);background:var(--sheet)}
   .st.ok.t5{color:#7a5a00;background:#F7E6A6;padding:2px 6px;border-radius:4px}
@@ -296,7 +299,7 @@
       <h2>Quer pontuar alto?<br>Escolha a palavra <em>a dedo.</em></h2>
       <ol>
         <li><span>Sai uma <b>letra</b> (igual pra todo mundo) e 6 categorias.</span></li>
-        <li><span>Quanto mais <b>longa</b> e quanto <b>menos gente pensar</b> na sua, mais ela vale.</span></li>
+        <li><span>Quanto <b>menos gente pensar</b> na sua (e quanto mais <b>longa</b>), mais ela vale.</span></li>
         <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
         <li><span>Seja <b>rápido</b>: o tempo dá bônus.</span></li>
         <li><span>Preencheu as 6? Ganha <b>+30%</b>.</span></li>
@@ -707,8 +710,9 @@ function showResult(res){
   renderRank(total, heat, ratio);
   $("share").onclick = () => {
     const sq = {t5:"⭐",t4:"🟪",t3:"🟩",t2:"🟨",t1:"⬜",t0:"⬛"};
-    const txt = `ADEDO ${BETA ? "beta" : "nº " + dayNum} · letra ${LETTER} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
-    const full = txt + (rankPct != null ? ` · melhor que ${rankPct}%` : "") + "\nJoga hoje: " + location.origin + location.pathname;
+    // sem a letra: não estraga o dia de quem ainda vai jogar
+    const txt = `ADEDO ${BETA ? "beta" : "nº " + dayNum} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
+    const full = txt + (rankPct != null ? ` · melhor que ${rankPct}%` : "") + "\nFaz mais que eu? " + location.origin + location.pathname;
     const copied = () => { $("share").textContent="Copiado! Manda no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
     if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(()=>{});   // celular: menu nativo (WhatsApp etc.)
     else if (navigator.clipboard) navigator.clipboard.writeText(full).then(copied, () => prompt("Copie o resultado:", full));
