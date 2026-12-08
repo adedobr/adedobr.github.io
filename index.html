@@ -10,7 +10,7 @@
 <meta name="description" content="A maior adedanha do Brasil: uma letra por dia, seis categorias, e quanto mais rara a resposta, mais pontos.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adedo — a maior adedanha do Brasil">
-<meta property="og:description" content="A maior adedanha do Brasil: uma letra por dia, seis categorias, e quanto mais rara a resposta, mais pontos.">
+<meta property="og:description" content="Uma letra por dia, seis categorias. Quanto mais rara a resposta, mais pontos. Faz mais que eu?">
 <meta property="og:site_name" content="Adedo">
 <meta property="og:url" content="https://adedobr.github.io/">
 <meta property="og:image" content="https://adedobr.github.io/og.png?v=2">
@@ -308,7 +308,7 @@
     <div class="sheet hidden" id="sheet">
       <h2>Escolha a palavra<br><em>a dedo.</em></h2>
       <ol>
-        <li><span>Uma <b>letra</b>, seis categorias.</span></li>
+        <li><span>Uma <b>letra</b> por dia, igual pra todo mundo. Seis categorias.</span></li>
         <li><span>Palavra <b>rara</b> vale mais. Longa também.</span></li>
         <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
         <li><span>Seja <b>rápido</b>. Preencher as 6 dá <b>+30%</b>.</span></li>
@@ -739,7 +739,7 @@ async function renderRank(total, heat, ratio){
   const n = Number(st.n), pctEl = $("pct");
   pctEl.classList.remove("hidden");
   if (n < 30) {
-    pctEl.innerHTML = `<span class="mut">Poucos jogaram até agora — volte mais tarde pra ver sua posição.</span>`;
+    pctEl.innerHTML = `<span class="mut">Você chegou cedo! Volte mais tarde pra ver sua posição.</span>`;
     return;
   }
   const p = Math.round(100 * Number(st.below) / (n - 1));
