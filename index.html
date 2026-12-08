@@ -108,22 +108,22 @@
   .rule{font-size:15px;line-height:1.5;color:var(--cream);text-align:center;max-width:300px;align-self:center}
   body[data-s=intro] .linkbtn{color:var(--cream)}
   /* tutorial (primeira vez): cartão de papel */
-  .sheet{background:var(--sheet);color:var(--ink);border-radius:6px;padding:20px 18px;text-align:left;font-size:15px;line-height:1.5;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .sheet{background:var(--sheet);color:var(--ink);border-radius:10px;padding:24px 20px;text-align:left;font-size:18px;line-height:1.4;box-shadow:0 12px 34px rgba(0,0,0,.35)}
   .doodle{display:none}
-  .sheet h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15;color:var(--ink)}
+  .sheet h2{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.15;color:var(--ink)}
   .sheet h2 em,.sheet li em{font-style:italic;color:var(--blue)}
-  .sheet ol{list-style:none;counter-reset:n;margin-top:14px;display:flex;flex-direction:column;gap:6px}
-  .sheet li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;align-items:baseline}
-  .sheet li::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mut)}
-  .sheet li.pills{counter-increment:none;display:flex;flex-wrap:wrap;gap:4px;padding-left:26px}
+  .sheet ol{list-style:none;counter-reset:n;margin-top:18px;display:flex;flex-direction:column;gap:14px}
+  .sheet li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;align-items:baseline}
+  .sheet li::before{content:counter(n);font-family:var(--serif);font-size:22px;color:var(--blue)}
+  .sheet li.pills{counter-increment:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:30px;margin-top:-4px}
   .sheet li.pills::before{content:none}
   .sheet b{font-weight:600}
-  .sheet .pill{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px}
+  .sheet .pill{font-size:15px;font-weight:600;padding:5px 6px;border-radius:6px;text-align:center;white-space:nowrap}
   .grid{margin-top:14px;border-collapse:collapse;width:100%;font-size:14px}
   .grid th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
   .grid td{font-family:var(--serif);font-size:18px;color:var(--blue);padding:6px 6px 0 0;white-space:nowrap}
   .grid td small{font-family:var(--mono);font-size:11px;color:var(--mut);margin-left:3px}
-  .fine{margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--red);letter-spacing:.02em}
+  .fine{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.5;color:var(--red)}
   .fine mark{background:none;color:inherit}
 
   /* ---------- jogo: folha de passatempo ---------- */
@@ -272,6 +272,17 @@
   .carimbo-slot{padding:0 0 10px 6px}
   .totv{text-align:right} .totv>span{display:block;font-size:12px;font-weight:600;letter-spacing:.12em}
   .totv>div{display:flex;align-items:baseline;justify-content:flex-end}
+  /* pente fino visual 08/12 (Layout): legibilidade no celular */
+  .fld label{font-size:13.5px;letter-spacing:.04em;color:var(--ink);min-height:20px}
+  .fld .st{font-size:12.5px}
+  #rows .row .c{font-size:12px;letter-spacing:.04em}
+  #rows .row .tag{font-size:12px}
+  .cmhead,.tscale span{font-size:12px}
+  body[data-s=post] .credito{color:#B5AF9F}
+  .fld input{text-overflow:ellipsis}
+  .fld input::placeholder{font-size:19px;font-style:italic}
+  .opts .opt.on{background:var(--ink);color:var(--paper)}
+  .sheet .pill{font-size:14px;padding:5px 4px}
 </style>
 </head>
 <body data-s="intro">
@@ -296,19 +307,15 @@
     </div>
     <!-- quem chega pela primeira vez: tutorial -->
     <div class="sheet hidden" id="sheet">
-      <h2>Quer pontuar alto?<br>Escolha a palavra <em>a dedo.</em></h2>
+      <h2>Escolha a palavra<br><em>a dedo.</em></h2>
       <ol>
-        <li><span>Sai uma <b>letra</b> (igual pra todo mundo) e 6 categorias.</span></li>
-        <li><span>Quanto <b>menos gente pensar</b> na sua (e quanto mais <b>longa</b>), mais ela vale.</span></li>
+        <li><span>Uma <b>letra</b>, seis categorias.</span></li>
+        <li><span>Palavra <b>rara</b> vale mais. Longa também.</span></li>
         <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
-        <li><span>Seja <b>rápido</b>: o tempo dá bônus.</span></li>
-        <li><span>Preencheu as 6? Ganha <b>+30%</b>.</span></li>
-        <li><span>Entregue a folha (<b>STOP!</b>) e veja se ficou 🥶 ou 🔥</span></li>
-        <li><span>E tem <b>lendária ★</b> escondida: essa só se acha <em>a dedo</em>.</span></li>
+        <li><span>Seja <b>rápido</b>. Preencher as 6 dá <b>+30%</b>.</span></li>
+        <li><span>Aperte <b>STOP!</b> para entregar.</span></li>
       </ol>
-      <table class="grid"><tr><th>letra B</th><th>Bicho</th><th>Fruta</th><th>Cor</th></tr>
-        <tr><td>&nbsp;</td><td>boto<small>4</small></td><td>bacuri<small>18</small></td><td>bordô<small>5</small></td></tr></table>
-      <p class="fine">SÓ VALE PALAVRA DE VERDADE.<br>SAIU DA ABA? PERDE METADE.</p>
+      <p class="fine">Só vale palavra de verdade.<br>Saiu da aba? Perde metade.</p>
     </div>
     <button class="btn" id="go">Valendo!</button>
     <button class="linkbtn hidden" id="howto">Como joga?</button>
