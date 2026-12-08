@@ -11,8 +11,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adedo — a maior adedanha do Brasil">
 <meta property="og:description" content="Uma letra por dia, seis categorias, o mais rápido que der. Quanto mais rara a resposta, mais pontos.">
-<!-- og:image e og:url precisam de URL absoluta: preencher quando o site estiver hospedado -->
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://adedobr.github.io/">
+<meta property="og:image" content="https://adedobr.github.io/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<link rel="canonical" href="https://adedobr.github.io/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e8b923'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%232b1a00'>A</text></svg>">
 <script>try{var t=localStorage.getItem("adedo-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -376,10 +380,14 @@ const keyOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-
 const seedOf = key => Number(key.replace(/-/g,""));
 const today = dateAt(OFFSET);
 const dayKey = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
-// DATA DE LANÇAMENTO: o "nº 1" e o início da sequência de letras. Trocar só ANTES de lançar.
+// INÍCIO DO SORTEIO: começo da sequência de letras (vale desde o beta). NÃO mudar depois de publicado.
 const LANCAMENTO = [2026, 11, 1];   // [ano, mês-1, dia]
 const EPOCH = Date.UTC(...LANCAMENTO);
-const dayNum = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()) - EPOCH) / 864e5) + 1;  // nº 1 = lançamento
+// LANÇAMENTO OFICIAL: o "nº 1". Antes dele o jogo é beta (aparece "BETA" no lugar do número).
+const OFICIAL = Date.UTC(2027, 0, 1);
+const dayNum = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()) - OFICIAL) / 864e5) + 1;  // nº 1 = 01/01/2027
+const BETA = dayNum < 1;
+const numTxt = BETA ? "BETA" : "Nº " + dayNum;
 const rand = rng(seedOf(dayKey));
 const shuffle = a => a.map(x=>[rand(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 
@@ -642,7 +650,7 @@ function showResult(res){
   $("support").classList.remove("hidden");
   setHeader("post");
   $("selo").textContent = LETTER;
-  $("cmhead").textContent = `COMANDA Nº ${dayNum} · LETRA ${LETTER} · ${String(today.getDate()).padStart(2,"0")}/${String(today.getMonth()+1).padStart(2,"0")}`;
+  $("cmhead").textContent = `COMANDA ${numTxt} · LETRA ${LETTER} · ${String(today.getDate()).padStart(2,"0")}/${String(today.getMonth()+1).padStart(2,"0")}`;
   $("hr").classList.remove("low");
   $("hr").innerHTML = `<small>parou em</small><span id="htime">${fmt(res.secs)}</span>`;
   const bonus = bonusAt(res.secs);
@@ -697,7 +705,7 @@ function showResult(res){
   renderRank(total, heat, ratio);
   $("share").onclick = () => {
     const sq = {t5:"⭐",t4:"🟪",t3:"🟩",t2:"🟨",t1:"⬜",t0:"⬛"};
-    const txt = `ADEDO nº ${dayNum} · letra ${LETTER} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
+    const txt = `ADEDO ${BETA ? "beta" : "nº " + dayNum} · letra ${LETTER} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
     const full = txt + (rankPct != null ? ` · melhor que ${rankPct}%` : "") + "\nJoga hoje: " + location.origin + location.pathname;
     const copied = () => { $("share").textContent="Copiado! Manda no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
     if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(()=>{});   // celular: menu nativo (WhatsApp etc.)
@@ -880,8 +888,8 @@ $("go").disabled = true;
 (async () => {
   DAYS = await resolveLetters(OFFSET);
   setupDay(DAYS.letters[dayKey]);
-  $("edicao").textContent = "EDIÇÃO Nº " + dayNum;
-  $("gnum").textContent = "Nº " + dayNum;
+  $("edicao").textContent = "EDIÇÃO " + numTxt;
+  $("gnum").textContent = numTxt;
   $("hdate").textContent = (today.toLocaleDateString("pt-BR", {weekday: "short"}).replace(".", "") + " · " + String(today.getDate()).padStart(2,"0") + " " + today.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")).toUpperCase();
   $("go").disabled = false;
   // tela da letra enxuta: só o gancho do dia; as regras ficam no "Como joga?"
