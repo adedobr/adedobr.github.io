@@ -857,8 +857,17 @@ setTheme(document.documentElement.dataset.theme || "light");
 const isDev = LOCAL_DEV;
 if (isDev) $("dev").innerHTML = `<a href="?d=${OFFSET+1}">avançar 1 dia →</a>${OFFSET ? `<a href="?d=${OFFSET-1}">← voltar 1 dia</a><a href="?">hoje</a>` : ""}`;
 // revelação da letra na plaqueta (0,6 s) e só então o relógio começa
+// novato: o primeiro VALENDO! abre as regras antes de revelar a letra (o relógio ainda não corre)
+let novato = false;
 $("go").onclick = () => {
   if ($("go").disabled) return;
+  if (novato) {
+    novato = false;
+    $("sheet").classList.remove("hidden"); $("howto").classList.add("hidden");
+    $("go").textContent = "Entendi, valendo!";
+    $("sheet").scrollIntoView({behavior: "smooth", block: "start"});
+    return;
+  }
   $("go").disabled = true;
   $("plaqueL").textContent = LETTER; $("plaque").classList.add("reveal");
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -876,7 +885,7 @@ $("go").disabled = true;
   // tela da letra enxuta: só o gancho do dia; as regras ficam no "Como joga?"
   let veteran = false;
   try{ veteran = !!localStorage.getItem("adedo-seen") || Object.keys(localStorage).some(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)); }catch(e){}
-  if (!veteran) $("firstline").classList.remove("hidden");
+  if (!veteran) { $("firstline").classList.remove("hidden"); novato = true; }
   if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
   $("howto").classList.remove("hidden");
   $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras";
