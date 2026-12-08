@@ -76,10 +76,10 @@
   body[data-s=game] #support,body[data-s=game] .tbtn{display:none}
 
   /* ---------- tela da letra (show) ---------- */
-  .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:22px}
+  .stage{display:flex;flex-direction:column;align-items:center;text-align:center}
   .stage .cue{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--cream2)}
-  .plaque{margin-top:20px;width:200px;height:200px;border-radius:28px;background:var(--paper);color:var(--navy);display:flex;align-items:center;justify-content:center;
-    box-shadow:0 0 0 6px var(--gold),0 0 60px 8px rgba(229,181,58,.35);font-family:var(--serif);font-size:150px;line-height:1;perspective:600px}
+  .plaque{margin-top:22px;width:250px;height:250px;border-radius:30px;background:var(--paper);color:var(--navy);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 6px var(--gold),0 0 60px 8px rgba(229,181,58,.35);font-family:var(--serif);font-size:190px;line-height:1;perspective:600px}
   .plaque span{display:block;transform-origin:50% 55%}
   .plaque.reveal span{animation:revela .6s ease-out}
   @keyframes revela{0%{transform:rotateY(90deg);opacity:.2}60%{transform:rotateY(-12deg)}100%{transform:none}}
@@ -87,6 +87,10 @@
   @keyframes brilho{50%{box-shadow:0 0 0 6px var(--gold),0 0 90px 22px rgba(229,181,58,.6)}}
   .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
   .chips span{font-family:var(--mono);font-size:12px;padding:7px 12px;border:1px solid var(--edge);border-radius:999px;color:var(--cream2)}
+  #intro{min-height:calc(100dvh - 150px);justify-content:space-between}
+  .stage{flex:1;justify-content:center;padding:4vh 0 2vh}
+  .firstline{margin-top:24px;font-size:15px;color:var(--cream);max-width:280px}
+  .stage .hl2{margin-top:26px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px}
   .welcome{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
   .welcome h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--paper)}
   .welcome p{font-size:15px;line-height:1.5;color:var(--cream);max-width:300px}
@@ -252,7 +256,7 @@
   .fld input:focus-visible{outline:0}
   .fld{scroll-margin-top:80px;scroll-margin-bottom:110px}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-  @media (max-width:360px){ .plaque{width:170px;height:170px;font-size:124px} .total{font-size:38px} .row{grid-template-columns:minmax(0,1fr) 76px 40px} }
+  @media (max-width:360px){ .plaque{width:200px;height:200px;font-size:150px} .total{font-size:38px} .row{grid-template-columns:minmax(0,1fr) 76px 40px} }
   .hrw{display:flex;align-items:center;gap:12px}
   .totrow{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px}
   .carimbo-slot{padding:0 0 10px 6px}
@@ -277,21 +281,15 @@
     <div class="stage">
       <div class="cue">A LETRA DE HOJE É…</div>
       <div class="plaque" id="plaque"><span id="plaqueL" aria-live="polite">?</span></div>
-      <div class="chips"><span>6 categorias</span><span>bônus por rapidez</span></div>
-    </div>
-    <!-- quem já conhece o jogo: só o essencial -->
-    <div class="welcome hidden" id="welcome">
-      <h2 id="wtitle">De volta!</h2>
-      <p id="wtext"></p>
+      <p class="firstline hidden" id="firstline">Pense na palavra que ninguém mais vai pensar.</p>
       <div class="hl2 hidden" id="wspecial"></div>
-      <p class="rule">Quanto mais ninguém pensar na sua, mais ela vale. E tem lendária ★ escondida: essa só se acha a dedo.</p>
     </div>
     <!-- quem chega pela primeira vez: tutorial -->
     <div class="sheet hidden" id="sheet">
       <h2>Quer pontuar alto?<br>Escolha a palavra <em>a dedo.</em></h2>
       <ol>
         <li><span>Sai uma <b>letra</b> (igual pra todo mundo) e 6 categorias.</span></li>
-        <li><span>Palavra <b>longa</b> e <b>rara</b> vale mais.</span></li>
+        <li><span>Quanto mais <b>longa</b> e quanto <b>menos gente pensar</b> na sua, mais ela vale.</span></li>
         <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
         <li><span>Seja <b>rápido</b>: o tempo dá bônus.</span></li>
         <li><span>Preencheu as 6? Ganha <b>+30%</b>.</span></li>
@@ -875,19 +873,14 @@ $("go").disabled = true;
   $("gnum").textContent = "Nº " + dayNum;
   $("hdate").textContent = (today.toLocaleDateString("pt-BR", {weekday: "short"}).replace(".", "") + " · " + String(today.getDate()).padStart(2,"0") + " " + today.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")).toUpperCase();
   $("go").disabled = false;
-  // quem já jogou alguma vez vê a tela enxuta; o tutorial fica a um toque ("Como joga?")
+  // tela da letra enxuta: só o gancho do dia; as regras ficam no "Como joga?"
   let veteran = false;
   try{ veteran = !!localStorage.getItem("adedo-seen") || Object.keys(localStorage).some(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)); }catch(e){}
-  if (veteran) {
-    const played = new Set(Object.keys(localStorage).filter(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)).map(k => k.slice(6)));
-    let seq = 0; for (let o = OFFSET-1; played.has(keyOf(dateAt(o))); o--) seq++;
-    $("wtitle").textContent = seq >= 2 ? "Bora manter a sequência!" : "Bora de novo?";
-    $("wtext").innerHTML = seq >= 2 ? `<b>${seq} dias seguidos.</b> Não deixa quebrar.` : "Uma letra, 6 categorias, e o relógio correndo.";
-    if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
-    $("welcome").classList.remove("hidden");
-    $("howto").classList.remove("hidden");
-    $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras"; };
-  } else $("sheet").classList.remove("hidden");
+  if (!veteran) $("firstline").classList.remove("hidden");
+  if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
+  $("howto").classList.remove("hidden");
+  $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras";
+    if (!s) $("sheet").scrollIntoView({behavior: "smooth", block: "start"}); };
   try{ Object.keys(localStorage).filter(k => k.startsWith("adedo-play-") && k !== PLAY).forEach(k => localStorage.removeItem(k)); }catch(e){}
   let saved = null; try{ saved = localStorage.getItem("adedo-"+dayKey); }catch(e){}
   let savedRes = null;
