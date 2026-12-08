@@ -234,7 +234,6 @@
   .modal h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
   .modal .ctx{font-size:14px;line-height:1.45;color:var(--mut)}
   .credito{text-align:center;font-size:11px;color:var(--mut);margin:0 0 12px} .credito a{color:inherit}
-  .w .como{color:var(--mut);font-size:.85em}
   .modal .support{justify-content:flex-start;opacity:1;color:var(--mut);font-size:12px}
   .opts{display:flex;gap:8px}
   .opt{text-align:left;font-size:15px;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
@@ -531,33 +530,8 @@ function check(cls, word){
   if (n[0] !== L) return {ok:false, pts:0, tier:"t0", msg:"letra errada"};
   const mult = CATS[cls][n];
   if (mult) return {ok:true, pts:wordPts(n, mult, cls), tier:"t"+mult, msg: mult === 5 ? "★ lendária! Essa nem o dicionário lembrava." : "✓ " + TIER_NAME[mult]};
-  if (!exists(n)) {
-    const q = quase(cls, n);
-    if (q) { const m = CATS[cls][q]; return {ok:true, pts:wordPts(q, m, cls), tier:"t"+m, como:q, msg:"✓ valeu como " + q}; }
-    return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
-  }
+  if (!exists(n)) return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
   return {ok:false, pts:0, tier:"t0", msg:"essa não vale nessa categoria"};
-}
-// erro de digitação: palavra que não existe, com 6+ letras, a 1 erro (troca, falta, sobra ou inversão
-// de duas vizinhas) de UMA única resposta da categoria -> vale como ela ("langerie" -> lingerie)
-const POR_LETRA = {};
-const perto1 = (a, b) => {
-  if (Math.abs(a.length - b.length) > 1 || a === b) return false;
-  let i = 0; while (i < a.length && a[i] === b[i]) i++;
-  if (a.length === b.length) return a.slice(i+1) === b.slice(i+1) ||
-    (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
-  const [c, l] = a.length < b.length ? [a, b] : [b, a];
-  return c.slice(i) === l.slice(i+1);
-};
-function quase(cls, n){
-  if (n.replace(/[^a-z]/g,"").length < 6) return null;
-  const k = cls + "|" + n[0];
-  const lista = POR_LETRA[k] ||= Object.keys(CATS[cls]).filter(w => w[0] === n[0]);
-  const achou = lista.filter(w => perto1(n, w));
-  if (!achou.length) return null;
-  const so = w => w.replace(/ /g, "");   // "mae d agua" e "mae dagua" são a mesma resposta
-  if (achou.some(w => so(w) !== so(achou[0]))) return null;   // ambíguo: não chuta
-  return achou.reduce((a, b) => CATS[cls][b] > CATS[cls][a] ? b : a);
 }
 
 // mesma palavra em mais de uma categoria (ex.: "vermelho" em Cor e Bicho) só vale na primeira
@@ -566,7 +540,7 @@ function checkAll(answers){
   return answers.map(a => {
     const r = check(a.c, a.w);
     if (!r.ok) return r;
-    const k = r.como || norm(a.w);
+    const k = norm(a.w);
     if (used.has(k)) return {ok:false, pts:0, tier:"t0", msg:"já usou essa", rep:true};
     used.add(k); return r;
   });
@@ -698,7 +672,7 @@ function showResult(res){
     const m = s.ok ? +s.tier[1] : 0;
     const tag = s.ok ? `<span class="tag ${s.tier}">${m === 5 ? "★ " : ""}${TIER_NAME[m]}</span>`
                      : (s.w ? `<span class="tag t0">${s.rep ? "repetida" : "não valeu"}</span>` : `<span class="tag blank">deu branco</span>`);
-    return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}${s.como ? `<small class="como"> → ${esc(s.como)}</small>` : ""}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
+    return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
   }).join("") + `<div class="support"><button type="button" id="supWrong">algo errado aqui? reportar</button></div>`;
   // (c) as que ninguém lembrou: 1 raríssima por categoria em que ficou em branco, errou ou foi no óbvio
   const rr = rng(seedOf(dayKey) ^ 0x7777);
