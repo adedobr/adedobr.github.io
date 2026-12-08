@@ -32,9 +32,11 @@
     --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{background:var(--paper);overscroll-behavior-y:none}
+  html{background:var(--paper)}
+  /* só durante a partida: sem "puxar para atualizar" (recarregar conta como sair da aba) */
+  html:has(body[data-s=game]){overscroll-behavior-y:none}
   body{overflow-x:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;
-    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+    min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center}
   body[data-s=intro]{background:radial-gradient(circle at 50% 30%,var(--navy2) 0%,var(--navy) 62%) var(--navy);color:var(--paper)}
   body[data-s=post]{background:var(--bar);color:var(--cream)}
   html:has(body[data-s=intro]){background:var(--navy)} html:has(body[data-s=post]){background:var(--bar)}
@@ -91,7 +93,7 @@
   @keyframes brilho{50%{box-shadow:0 0 0 6px var(--gold),0 0 90px 22px rgba(229,181,58,.6)}}
   .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
   .chips span{font-family:var(--mono);font-size:12px;padding:7px 12px;border:1px solid var(--edge);border-radius:999px;color:var(--cream2)}
-  #intro{min-height:calc(100dvh - 150px);justify-content:space-between}
+  #intro{min-height:calc(100vh - 150px);min-height:calc(100svh - 150px);justify-content:space-between}
   .stage{flex:1;justify-content:center;padding:4vh 0 2vh}
   .firstline{margin-top:24px;font-size:15px;color:var(--cream);max-width:280px}
   .stage .hl2{margin-top:26px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px}
