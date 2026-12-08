@@ -1,0 +1,9 @@
+/* Fontes hospedadas localmente (Google Fonts, licença OFL) — evita enviar o IP do jogador ao Google. */
+/* Repaginação (dez/2026): subconjunto latino, woff */
+@font-face{font-family:'Adedo Serif';font-style:normal;font-weight:400;font-display:swap;src:url(dmserif-400.woff) format('woff')}
+@font-face{font-family:'Adedo Mono';font-style:normal;font-weight:400;font-display:swap;src:url(plexmono-400.woff) format('woff')}
+@font-face{font-family:'Adedo Mono';font-style:normal;font-weight:600;font-display:swap;src:url(plexmono-600.woff) format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(inter-400.woff) format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(inter-600.woff) format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(inter-800.woff) format('woff')}
+/* Adedo Serif = subconjunto renomeado de DM Serif Display; Adedo Mono = de IBM Plex Mono (OFL 1.1, ver OFL-*.txt) */

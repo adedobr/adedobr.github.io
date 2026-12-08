@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1230">
+<!-- CSP: o GitHub Pages não deixa configurar cabeçalhos, então vai por meta. Só o próprio site + Supabase; sem frames, forms nem <base>. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Adedo — a maior adedanha do Brasil</title>
+<meta name="description" content="Uma letra por dia, seis categorias, o mais rápido que der. A adedanha (stop) diária do Brasil.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Adedo — a maior adedanha do Brasil">
+<meta property="og:description" content="Uma letra por dia, seis categorias, o mais rápido que der. Quanto mais rara a resposta, mais pontos.">
+<!-- og:image e og:url precisam de URL absoluta: preencher quando o site estiver hospedado -->
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e8b923'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%232b1a00'>A</text></svg>">
+<script>try{var t=localStorage.getItem("adedo-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Visual: revista de passatempo (jogo) · show de auditório (letra) · comanda de boteco (resultado). */
+  :root{
+    --paper:#F4F0E6; --sheet:#FBF8F0; --ink:#1B1B1F; --mut:#6B675E; --faint:#A39E90; --line:#D8D1BF;
+    --blue:#1F3FA8; --red:#B8321C;
+    --navy:#0B1230; --navy2:#1B2A6B; --gold:#E5B53A; --cream:#DCD6C6; --cream2:#C9C3B3; --edge:#3A4A8C;
+    --bar:#2A2723;
+    --serif:"Adedo Serif",Georgia,"Times New Roman",serif;
+    --mono:"Adedo Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{background:var(--paper)}
+  body{overflow-x:hidden;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;
+    min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+  body[data-s=intro]{background:radial-gradient(circle at 50% 30%,var(--navy2) 0%,var(--navy) 62%) fixed var(--navy);color:var(--paper)}
+  body[data-s=post]{background:var(--bar);color:var(--cream)}
+  html:has(body[data-s=intro]){background:var(--navy)} html:has(body[data-s=post]){background:var(--bar)}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .mut{color:var(--mut);font-size:14px;line-height:1.4}
+  button,select{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- cabeçalho ---------- */
+  header{width:100%;z-index:10}
+  .hin{max-width:440px;margin:0 auto;padding:0 20px}
+  .topline{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--cream2)}
+  .brand{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:.01em}
+  .brandsub{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--gold);margin-top:2px}
+  .gnum{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mut)}
+  .hr{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  #htime{font-family:var(--mono);font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+  #hbonus{font-family:var(--mono);font-size:12px;color:var(--mut)}
+  .hr.low #htime,.hr.low #hbonus{color:var(--red)}
+  .selo{width:40px;height:40px;border-radius:8px;background:var(--navy);color:var(--paper);font-family:var(--serif);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+  /* intro: cabeçalho de show */
+  header.s-intro{padding:24px 0 0;text-align:center}
+  header.s-intro .gbar,header.s-post{display:none}
+  header.s-intro .brand{margin-top:18px}
+  /* jogo: cabeçalho da revista, grudado no topo */
+  header.s-game{position:sticky;top:0;background:var(--paper);border-bottom:2px solid var(--ink)}
+  header.s-game .ibar{display:none}
+  .gbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px}
+  .gbar .brand{font-size:26px;margin:0}
+  .gbar>div:first-child{display:flex;align-items:baseline;gap:10px}
+
+  main{width:100%;max-width:440px;padding:16px 20px 28px;flex:1;display:flex;flex-direction:column;gap:16px}
+  section{display:flex;flex-direction:column;gap:16px}
+
+  /* ---------- botões ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;font-family:var(--sans);font-weight:800;font-size:17px;letter-spacing:.05em;text-transform:uppercase;
+    border-radius:14px;background:var(--gold);color:var(--navy);transition:transform .06s,filter .1s}
+  .btn:active{transform:translateY(2px);filter:brightness(.95)}
+  .btn:disabled{opacity:.45}
+  #go{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;min-height:58px;font-size:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .linkbtn{color:inherit;opacity:.8;font-size:15px;text-decoration:underline;text-underline-offset:4px;align-self:center;padding:10px;min-height:44px}
+  body[data-s=game] #support,body[data-s=game] .tbtn{display:none}
+
+  /* ---------- tela da letra (show) ---------- */
+  .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:22px}
+  .stage .cue{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--cream2)}
+  .plaque{margin-top:20px;width:200px;height:200px;border-radius:28px;background:var(--paper);color:var(--navy);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 6px var(--gold),0 0 60px 8px rgba(229,181,58,.35);font-family:var(--serif);font-size:150px;line-height:1;perspective:600px}
+  .plaque span{display:block;transform-origin:50% 55%}
+  .plaque.reveal span{animation:revela .6s ease-out}
+  @keyframes revela{0%{transform:rotateY(90deg);opacity:.2}60%{transform:rotateY(-12deg)}100%{transform:none}}
+  .plaque.reveal{animation:brilho .6s ease-out}
+  @keyframes brilho{50%{box-shadow:0 0 0 6px var(--gold),0 0 90px 22px rgba(229,181,58,.6)}}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .chips span{font-family:var(--mono);font-size:12px;padding:7px 12px;border:1px solid var(--edge);border-radius:999px;color:var(--cream2)}
+  .welcome{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
+  .welcome h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--paper)}
+  .welcome p{font-size:15px;line-height:1.5;color:var(--cream);max-width:300px}
+  .welcome p b{color:var(--gold);font-weight:600}
+  .welcome .hl2{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:6px 12px;margin-top:4px}
+  .rule{font-size:15px;line-height:1.5;color:var(--cream);text-align:center;max-width:300px;align-self:center}
+  body[data-s=intro] .linkbtn{color:var(--cream)}
+  /* tutorial (primeira vez): cartão de papel */
+  .sheet{background:var(--sheet);color:var(--ink);border-radius:6px;padding:20px 18px;text-align:left;font-size:15px;line-height:1.5;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .doodle{display:none}
+  .sheet h2{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15;color:var(--ink)}
+  .sheet h2 em,.sheet li em{font-style:italic;color:var(--blue)}
+  .sheet ol{list-style:none;counter-reset:n;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .sheet li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;align-items:baseline}
+  .sheet li::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mut)}
+  .sheet li.pills{counter-increment:none;display:flex;flex-wrap:wrap;gap:4px;padding-left:26px}
+  .sheet li.pills::before{content:none}
+  .sheet b{font-weight:600}
+  .sheet .pill{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px}
+  .grid{margin-top:14px;border-collapse:collapse;width:100%;font-size:14px}
+  .grid th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+  .grid td{font-family:var(--serif);font-size:18px;color:var(--blue);padding:6px 6px 0 0;white-space:nowrap}
+  .grid td small{font-family:var(--mono);font-size:11px;color:var(--mut);margin-left:3px}
+  .fine{margin-top:14px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--red);letter-spacing:.02em}
+  .fine mark{background:none;color:inherit}
+
+  /* ---------- jogo: folha de passatempo ---------- */
+  .prog{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+  #fields{display:flex;flex-direction:column;counter-reset:f;margin-top:-6px}
+  .fld{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--line);counter-increment:f}
+  .fld::before{content:counter(f,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mut);padding-top:2px}
+  .fld::before{grid-column:1;grid-row:1/span 2} .fld>label,.fld>input{grid-column:2}
+  .fld.special::before{grid-row:2/span 2} .fld.special>.sptag{grid-row:1}
+  .fld label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);min-height:18px}
+  .fld label>span:first-child{min-width:0}
+  .fld .st{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:none}
+  .st.ok{color:var(--blue)}
+  .st.bad{color:var(--red);border:1px solid var(--red);padding:2px 6px;border-radius:4px;transform:rotate(-3deg);background:var(--sheet)}
+  .st.ok.t5{color:#7a5a00;background:#F7E6A6;padding:2px 6px;border-radius:4px}
+  .st.pop{animation:stpop .15s ease-out 2 alternate} .st.lend{animation:stpop .2s ease-out 4 alternate}
+  @keyframes stpop{to{transform:scale(1.15)}}
+  .hard{margin-left:6px;font-size:10px;color:var(--red);border:1px solid currentColor;border-radius:4px;padding:0 4px}
+  .fld input{grid-column:2;width:100%;min-height:40px;background:transparent;border:0;border-radius:0;font-family:var(--serif);font-size:24px;line-height:1.2;color:var(--blue);padding:2px 0;outline:none}
+  .fld input::placeholder{color:var(--faint)}
+  .fld input.bad{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}
+  .fld:focus-within{background:linear-gradient(90deg,rgba(31,63,168,.06),transparent 80%)}
+  .fld.special{background:#FBF1CF;margin:6px -10px;padding:10px 10px 10px;border-radius:6px;border-bottom:0}
+  .fld.special:focus-within{background:#F7E6A6}
+  .sptag{grid-column:1/-1;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#6B4E00;margin-bottom:2px}
+  .stopbar{position:sticky;bottom:0;margin:0 -20px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--ink)}
+  .stop{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:12px;background:var(--ink);color:var(--paper);font-weight:800;font-size:16px;letter-spacing:.05em;transition:transform .05s}
+  .stop:active{transform:translateY(2px)}
+  .stop:disabled{opacity:.35}
+
+  /* ---------- resultado: comanda ---------- */
+  .comanda{background:var(--sheet);color:var(--ink);padding:22px 18px 20px;position:relative;font-family:var(--mono);box-shadow:0 14px 40px rgba(0,0,0,.4);
+    -webkit-mask:radial-gradient(circle 6px at 50% 0,transparent 98%,#000) 0 0/16px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 100%/16px 51% repeat-x;
+    mask:radial-gradient(circle 6px at 50% 0,transparent 98%,#000) 0 0/16px 51% repeat-x,radial-gradient(circle 6px at 50% 100%,transparent 98%,#000) 0 100%/16px 51% repeat-x}
+  .cmtop{text-align:center}
+  .cmtop .brand{font-size:30px}
+  .cmhead{font-size:11px;letter-spacing:.14em;color:var(--mut);margin-top:2px}
+  .dash{border-top:1.5px dashed #9C9688;margin:14px 0 6px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;column-gap:8px;align-items:center;padding:6px 0}
+  .row .c{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;line-height:1.3}
+  .row .w{font-family:var(--serif);font-size:18px;line-height:1.2;color:var(--blue);word-break:break-word}
+  .row.miss .w{color:var(--faint)}
+  .row .pts{text-align:right;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+  .row.special{background:#FBF1CF;margin:2px -8px;padding:6px 8px;border-radius:4px}
+  .tag{display:block;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:4px 0;border-radius:4px;white-space:nowrap}
+  .dots{display:none}
+  .t1{background:#ECE6D6;color:#4A463E}.t2{background:#D9E1F5;color:#1F3FA8}.t3{background:#F7E6A6;color:#6B4E00}.t4{background:#F3D2C9;color:#8E2A15}.t5{background:var(--navy);color:var(--gold)}
+  .t0{background:transparent;color:var(--red);border:1px solid var(--red)} .tag.blank{background:transparent;color:var(--mut);border:1px dashed var(--faint)}
+  .sheet .pill.t5{display:none}
+  .support{display:flex;justify-content:center;align-items:center;gap:0 8px;flex-wrap:wrap;font-size:13px;color:inherit;opacity:.85}
+  .comanda .support{margin-top:4px} .comanda .support button{color:var(--mut)}
+  .support button{text-decoration:underline;text-underline-offset:4px;padding:10px 2px;min-height:44px;font-size:13px}
+  .calc{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+  .calc div{display:flex;justify-content:space-between;gap:10px}
+  .calc span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .totrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+  .totrow>span{font-size:13px;font-weight:600;letter-spacing:.1em}
+  .total{font-family:var(--serif);font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+  .total small{font-family:var(--mono);font-size:12px;margin-left:4px;color:var(--mut)}
+  .heatemoji{font-size:22px;line-height:1;margin-right:6px}
+  .pctline{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}
+  .pctline b{color:var(--ink)}
+  .carimbo{display:inline-block;transform:rotate(-12deg);border:2.5px solid var(--red);color:var(--red);padding:5px 10px;border-radius:6px;font-weight:600;font-size:13px;letter-spacing:.14em;opacity:.85;pointer-events:none}
+  .phrase{margin-top:16px;font-family:var(--serif);font-size:20px;line-height:1.3;text-align:center;color:var(--ink)}
+  .phrase::before{content:"“"} .phrase::after{content:"”"}
+  .thermo{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+  .tbar{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#4f7fd0,#9db8e8 25%,#ECE6D6 45%,#E5B53A 65%,#d06a3a 85%,#B8321C)}
+  .tdot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--sheet);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+  .tavg{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);left:50%}
+  .tscale{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+  .tscale b{color:var(--ink);font-weight:600}
+  #share{margin-top:2px}
+  .next{text-align:center;font-family:var(--mono);font-size:12px;color:var(--cream2)}
+  .next b{font-weight:600;color:var(--paper);font-variant-numeric:tabular-nums;margin-left:4px}
+  /* cartões de papel sobre o balcão */
+  .paper,.block.card{background:var(--sheet);color:var(--ink);border-radius:6px;padding:16px}
+  .block{display:flex;flex-direction:column;gap:6px}
+  .block h3,.rank h3,.vote h3{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.15;color:var(--ink)}
+  #rares{background:var(--sheet);color:var(--ink);border-radius:6px;padding:16px}
+  .rare{display:grid;grid-template-columns:minmax(0,1fr) 84px;column-gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+  .rare:last-of-type{border-bottom:0}
+  .rare .c{font-family:var(--mono);font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;grid-column:1}
+  .rare .w{font-family:var(--serif);font-size:18px;line-height:1.2;color:var(--blue);grid-column:1;word-break:break-word}
+  .rare .tag{grid-column:2;grid-row:1/3}
+  .linkbtn.dark{color:var(--blue)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;cursor:pointer}
+  .stats div{min-width:0} .stats b{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1;color:var(--ink)}
+  .stats b em{font-style:normal;font-size:16px}
+  .stats span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+  .first{text-align:center;font-size:15px;line-height:1.4}
+  .first b{font-family:var(--serif);font-weight:400;font-size:20px}
+  .dist{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-top:10px}
+  .dist div{display:flex;align-items:center;gap:8px} .dist i{height:10px;background:var(--blue);border-radius:2px;min-width:2px}
+  .rank{text-align:center}
+  .rank .sub{font-family:var(--mono);font-size:11px;color:var(--mut)}
+  .hist{--n:10;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;align-items:end;height:72px;margin-top:10px}
+  .hist .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-family:var(--mono);font-size:10px;color:var(--mut)}
+  .hist .col i{display:block;width:100%;min-height:3px;border-radius:2px 2px 0 0;background:#C9C3B3}
+  .hist .col.me i{background:var(--red)} .hist .col.me{color:var(--red)}
+  .histlab{border-top:1.5px solid var(--ink);padding-top:4px;font-family:var(--mono);font-size:11px!important;color:var(--mut)}
+  .vote{display:flex;flex-direction:column;gap:10px;text-align:center;background:var(--sheet);color:var(--ink);border-radius:6px;padding:16px}
+  .vote .mut{font-size:13px}
+  .vbtns{display:flex;gap:12px;justify-content:center}
+  .vbtn{width:60px;height:60px;border-radius:14px;background:var(--paper);border:2px solid var(--navy);font-family:var(--serif);font-size:32px;color:var(--navy);transition:transform .05s}
+  .vbtn:active{transform:translateY(2px)}
+  .vbtn.mine{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+  .vbtn:disabled{cursor:default}
+  .vbar{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px}
+  .vbar i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+  .vbar i b{display:block;height:100%;background:var(--navy)}
+  .dev a{color:inherit;opacity:.7;font-size:13px;margin:0 6px}
+  .tbtn{align-self:center;font-family:var(--mono);font-size:12px;color:inherit;opacity:.8;padding:10px 14px;min-height:44px;border:1px solid currentColor;border-radius:999px;margin-top:4px}
+
+  /* ---------- suporte (modal) ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,12,20,.6)}
+  .modal .card{width:100%;max-width:440px;background:var(--sheet);color:var(--ink);border-top:2px solid var(--ink);border-radius:14px 14px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+  .modal h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
+  .modal .ctx{font-size:14px;line-height:1.45;color:var(--mut)}
+  .modal .support{justify-content:flex-start;opacity:1;color:var(--mut);font-size:12px}
+  .opts{display:flex;gap:8px}
+  .opt{text-align:left;font-size:15px;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
+  .opts .opt{flex:1;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+  .opt.on{border-color:var(--ink);background:var(--paper)}
+  .modal textarea{width:100%;min-height:72px;resize:none;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;outline:none}
+  .modal .acts{display:flex;gap:10px;align-items:center} .modal .acts .btn{background:var(--ink);color:var(--paper)} .modal .acts .quiet{width:auto;padding:0 14px;color:var(--mut)}
+
+  /* ---------- tema escuro (a folha do jogo vira papel escuro; show e balcão já são escuros) ---------- */
+  html[data-theme=dark]{color-scheme:dark}
+  html[data-theme=dark] body[data-s=game],html[data-theme=dark] header.s-game,html[data-theme=dark] .stopbar{
+    --paper:#16181F; --ink:#ECE6D6; --mut:#A8A293; --faint:#6E6A60; --line:#33363F; --blue:#A9BCFF; --red:#FF8A73; --sheet:#1F222B}
+  html[data-theme=dark] body[data-s=game]{background:#16181F;color:#ECE6D6}
+  html[data-theme=dark] .fld.special{background:#2B2715} html[data-theme=dark] .fld.special:focus-within{background:#353016}
+  html[data-theme=dark] .sptag{color:var(--gold)}
+  html[data-theme=dark] .selo{background:var(--gold);color:var(--navy)}
+  html[data-theme=dark] .stop{background:var(--gold);color:var(--navy)}
+
+  /* foco visível e teclado mobile */
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+  .fld input:focus-visible{outline:0}
+  .fld{scroll-margin-top:80px;scroll-margin-bottom:110px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (max-width:360px){ .plaque{width:170px;height:170px;font-size:124px} .total{font-size:38px} .row{grid-template-columns:minmax(0,1fr) 76px 40px} }
+  .hrw{display:flex;align-items:center;gap:12px}
+  .totrow{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px}
+  .carimbo-slot{padding:0 0 10px 6px}
+  .totv{text-align:right} .totv>span{display:block;font-size:12px;font-weight:600;letter-spacing:.12em}
+  .totv>div{display:flex;align-items:baseline;justify-content:flex-end}
+</style>
+</head>
+<body data-s="intro">
+<header id="hdr" class="s-intro"><div class="hin">
+  <div class="ibar">
+    <div class="topline"><span id="edicao">EDIÇÃO</span><span id="hdate"></span></div>
+    <div class="brand">Adedo</div>
+    <div class="brandsub">O PASSATEMPO DO DIA</div>
+  </div>
+  <div class="gbar">
+    <div><span class="brand">Adedo</span><span class="gnum" id="gnum"></span></div>
+    <div class="hrw"><div class="hr" id="hr"><span id="htime">0:00</span><span id="hbonus">×2,0</span></div><div class="selo" id="selo" aria-label="letra do dia">?</div></div>
+  </div>
+</div></header>
+<main>
+  <section id="intro">
+    <div class="stage">
+      <div class="cue">A LETRA DE HOJE É…</div>
+      <div class="plaque" id="plaque"><span id="plaqueL" aria-live="polite">?</span></div>
+      <div class="chips"><span>6 categorias</span><span>bônus por rapidez</span></div>
+    </div>
+    <!-- quem já conhece o jogo: só o essencial -->
+    <div class="welcome hidden" id="welcome">
+      <h2 id="wtitle">De volta!</h2>
+      <p id="wtext"></p>
+      <div class="hl2 hidden" id="wspecial"></div>
+      <p class="rule">Quanto mais ninguém pensar na sua, mais ela vale. E tem lendária ★ escondida: essa só se acha a dedo.</p>
+    </div>
+    <!-- quem chega pela primeira vez: tutorial -->
+    <div class="sheet hidden" id="sheet">
+      <h2>Quer pontuar alto?<br>Escolha a palavra <em>a dedo.</em></h2>
+      <ol>
+        <li><span>Sai uma <b>letra</b> (igual pra todo mundo) e 6 categorias.</span></li>
+        <li><span>Palavra <b>longa</b> e <b>rara</b> vale mais.</span></li>
+        <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
+        <li><span>Seja <b>rápido</b>: o tempo dá bônus.</span></li>
+        <li><span>Preencheu as 6? Ganha <b>+30%</b>.</span></li>
+        <li><span>Entregue a folha (<b>STOP!</b>) e veja se ficou 🥶 ou 🔥</span></li>
+        <li><span>E tem <b>lendária ★</b> escondida: essa só se acha <em>a dedo</em>.</span></li>
+      </ol>
+      <table class="grid"><tr><th>letra B</th><th>Bicho</th><th>Fruta</th><th>Cor</th></tr>
+        <tr><td>&nbsp;</td><td>boto<small>4</small></td><td>bacuri<small>18</small></td><td>bordô<small>5</small></td></tr></table>
+      <p class="fine">SÓ VALE PALAVRA DE VERDADE.<br>SAIU DA ABA? PERDE METADE.</p>
+    </div>
+    <button class="btn" id="go">Valendo!</button>
+    <button class="linkbtn hidden" id="howto">Como joga?</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="prog" id="prog"></div>
+    <div id="fields"></div>
+    <div class="stopbar"><button class="stop" id="stop" disabled>STOP! · ENTREGAR A FOLHA</button></div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="comanda" id="comanda">
+      <div class="cmtop"><div class="brand">Adedo</div><div class="cmhead" id="cmhead"></div></div>
+      <div class="dash"></div>
+      <div id="rows"></div>
+      <div class="dash"></div>
+      <div class="calc" id="calc"></div>
+      <div class="totrow">
+        <div class="carimbo-slot"><div class="carimbo">CONFERIDO</div></div>
+        <div class="totv"><span>TOTAL</span><div><span class="heatemoji" id="hemoji"></span><span class="total" id="total"></span></div></div>
+      </div>
+      <div class="pctline hidden" id="pct"></div>
+      <div class="phrase" id="phrase"></div>
+      <div class="thermo" id="thermo"></div>
+    </div>
+    <button class="btn" id="share">Mandar no grupo</button>
+    <div class="next">próxima letra em<b id="countdown">--:--:--</b></div>
+    <div class="block" id="rares"></div>
+    <div class="block paper rank hidden" id="rank"></div>
+    <div class="block paper" id="stats"></div>
+    <div class="vote" id="vote"></div>
+    <p class="center dev" id="dev"></p>
+  </section>
+  <div class="support" id="support"><button type="button" data-k="sugerir">sugerir palavra</button>·<button type="button" data-k="erro">reportar erro</button>·<button type="button" data-k="ofensa">reportar ofensa</button></div>
+  <div class="modal hidden" id="sup" role="dialog" aria-modal="true" aria-labelledby="supT"><div class="card" style="max-height:85vh;overflow:auto">
+    <h3 id="supT"></h3><div class="ctx" id="supS"></div>
+    <div class="opts"><button type="button" class="opt" data-k="sugerir">Sugestão</button><button type="button" class="opt" data-k="erro">Erro</button><button type="button" class="opt" data-k="ofensa">Ofensa</button></div>
+    <select id="supP" class="opt hidden"></select>
+    <input id="supW" class="opt" placeholder="palavra" maxlength="60" autocomplete="off">
+    <select id="supC" class="opt"></select>
+    <textarea id="supX" maxlength="280" placeholder="Quer explicar? (opcional)"></textarea>
+    <div class="support">não coloque dados pessoais</div>
+    <div class="acts"><button type="button" class="btn" id="supGo">Enviar</button><button type="button" class="linkbtn quiet" id="supNo">Cancelar</button></div>
+  </div></div>
+  <button class="tbtn" id="theme" type="button"></button>
+</main>
+
+<script src="data.js?v=49"></script>
+<script src="config.js?v=16"></script>
+<script src="vote.js?v=17"></script>
+<script src="sorteio.js?v=11"></script>
+<script>
+const DICT = new Set(DICT_RAW.split(" "));
+const N_CLASSES = 6, MIN_WORDS = 8, MIN_HARD = 5, COMPLETE_BONUS = 1.3, TAB_PENALTY = 0.5;
+
+// ---------- Utilidades ----------
+// hífen e apóstrofo valem como espaço: "joão-de-barro" = "joão de barro", "mãe-d'água" = "mãe d água"
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’]/g," ").trim().replace(/\s+/g," ");
+// reindexa as categorias com a mesma regra (também aceita "dagua" sem o apóstrofo)
+for (const c of Object.keys(CATS)) {
+  const idx = {};
+  for (const [w,t] of Object.entries(CATS[c])) for (const k of [norm(w), norm(w.replace(/'/g,""))]) idx[k] = Math.max(idx[k]||0, t);
+  CATS[c] = idx;
+}
+const lettersOf = s => norm(s).replace(/[^a-z]/g,"").length;
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+const PARAMS = new URLSearchParams(location.search);
+const LOCAL_DEV = ["localhost","127.0.0.1"].includes(location.hostname);
+const OFFSET = LOCAL_DEV ? (parseInt(PARAMS.get("d")) || 0) : 0;   // ?d=1 avança um dia (só em localhost)
+const dateAt = off => new Date(Date.now() + off * 864e5);
+const keyOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const seedOf = key => Number(key.replace(/-/g,""));
+const today = dateAt(OFFSET);
+const dayKey = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+// DATA DE LANÇAMENTO: o "nº 1" e o início da sequência de letras. Trocar só ANTES de lançar.
+const LANCAMENTO = [2026, 11, 1];   // [ano, mês-1, dia]
+const EPOCH = Date.UTC(...LANCAMENTO);
+const dayNum = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()) - EPOCH) / 864e5) + 1;  // nº 1 = lançamento
+const rand = rng(seedOf(dayKey));
+const shuffle = a => a.map(x=>[rand(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+// ---------- Retrato do sorteio (congelável) ----------
+// Tudo que decide letra, categorias e média do dia sai de um "retrato" do banco de palavras:
+// quantas respostas cada categoria tem em cada letra, que pares de categorias brigam, dificuldade
+// das letras e a base da média. Ao vivo, o retrato é calculado do data.js; congelado, vem de
+// sorteio.js (gerado por data/congelar.js). Assim dá para corrigir palavras a qualquer hora sem
+// mudar a letra/categorias de nenhum dia. Ver sorteio.js para congelar/descongelar.
+// <retrato>
+const ALFABETO = "abcdefghijlmnopqrstuvz".split("");
+// duas categorias "brigam" se mais de 20% das respostas da menor (na letra) também valem na outra
+const CLASH_MAX = 0.2;
+function retratoDe(CATS, META){
+  const cats = Object.keys(CATS);
+  const por = {};   // por[c][L] = palavras da categoria c que começam com L
+  for (const c of cats) { por[c] = {}; for (const w of Object.keys(CATS[c])) (por[c][w[0]] ||= []).push(w); }
+  const n = {}; for (const c of cats) { n[c] = {}; for (const L of ALFABETO) n[c][L] = (por[c][L] || []).length; }
+  const clash = {};  // "a|b" -> letras em que a e b brigam
+  for (let i = 0; i < cats.length; i++) for (let j = i + 1; j < cats.length; j++) {
+    let ls = "";
+    for (const L of ALFABETO) {
+      const A = por[cats[i]][L] || [], B = new Set(por[cats[j]][L] || []);
+      if (!A.length || !B.size) continue;
+      const shared = A.filter(w => B.has(w)).length;
+      if (shared / Math.min(A.length, B.size) > CLASH_MAX) ls += L;
+    }
+    if (ls) clash[cats[i] + "|" + cats[j]] = ls;
+  }
+  const meta = Object.fromEntries(cats.map(c => [c, {especial: !!META[c].especial, dificil: !!META[c].dificil, junho: !!META[c].junho}]));
+  const R = {cats, meta, n, clash};
+  // base da média do dia: por categoria e letra, [pontuação mediana das ×1/×2, quantas são]
+  R.par = {};
+  for (const c of cats) { R.par[c] = {}; for (const L of ALFABETO) {
+    const pts = Object.entries(CATS[c]).filter(([w,t]) => w[0]===L && t<=2).map(([w,t]) => wordPts(w,t,c));
+    if (pts.length) R.par[c][L] = [median(pts), pts.length];
+  } }
+  // letra só entra no sorteio se der para montar 5 categorias normais sem conflito (+ a do dia)
+  R.letters = ALFABETO.filter(L => compatibleCount(R, L) >= N_CLASSES).join("");
+  // dificuldade da letra (0 = mais fácil, 1 = mais difícil): quantas respostas conhecidas (×1/×2)
+  // as 12 categorias normais mais fartas têm naquela letra
+  const normais = cats.filter(c => !meta[c].especial);
+  const ease = L => normais.map(c => Object.entries(CATS[c]).filter(([w,t]) => w[0]===L && t<=2).length)
+    .sort((a,b) => b-a).slice(0,12).reduce((s,x) => s + Math.log(1+x), 0);
+  const asc = [...R.letters].sort((a,b) => ease(b) - ease(a));
+  R.hard = Object.fromEntries(asc.map((l,i) => [l, i / Math.max(1, asc.length-1)]));
+  return R;
+}
+const countFor = (R,c,L) => R.n[c] ? R.n[c][L] || 0 : 0;
+const clash = (R,a,b,L) => (R.clash[a+"|"+b] || R.clash[b+"|"+a] || "").includes(L);
+const minFor = (R,c) => R.meta[c].dificil ? MIN_HARD : MIN_WORDS;
+// além do total, a categoria precisa de algumas respostas "conhecidas" (×1/×2) na letra:
+// sem isso o dia vira "ninguém consegue" (ex.: Inseto com Q, só respostas raríssimas)
+const easyFor = (R,c,L) => (R.par[c] && R.par[c][L]) ? R.par[c][L][1] : 0;
+const MIN_EASY = 3, MIN_EASY_HARD = 2;
+// normais (especial=false) ou especiais (categorias divertidas, uma por dia em destaque)
+const catsFor = (R, L, especial=false) => R.cats.filter(c => R.meta[c].especial === especial && countFor(R,c,L) >= minFor(R,c)
+  && easyFor(R,c,L) >= (R.meta[c].dificil ? MIN_EASY_HARD : MIN_EASY));
+const compatibleCount = (R, L) => { const got = [];
+  for (const c of catsFor(R,L).sort((a,b) => countFor(R,b,L) - countFor(R,a,L))) if (!got.some(p => clash(R,p,c,L))) got.push(c);
+  return got.length; };
+// </retrato>
+let _vivo = null;
+const retratoVivo = () => _vivo || (_vivo = retratoDe(CATS, META));
+// retrato que vale no dia `key`: a última versão de sorteio.js com desde <= key ("vivo" = calcula do data.js)
+function retratoFor(key){
+  const vs = (typeof SORTEIO !== "undefined" ? SORTEIO : []).filter(v => v.desde <= key);
+  const v = vs[vs.length - 1];
+  return !v || v.vivo ? retratoVivo() : v;
+}
+// 3 candidatas para o dia `key`. Sem repetir as letras dos 7 dias anteriores e com "cansaço":
+// depois de dias difíceis, letras difíceis ficam bem menos prováveis (sem regra fixa visível);
+// três difíceis seguidas nunca acontecem.
+const candidatesFor = (key, history) => {
+  const R = retratoFor(key), HARD = R.hard, isHard = l => (HARD[l] ?? 0) >= 0.7;   // ~30% mais difíceis
+  const r = rng(seedOf(key) ^ 0x9e3779b9);
+  const y1 = history[history.length-1], y2 = history[history.length-2];
+  let pool = [...R.letters].filter(l => !history.includes(l));
+  if (isHard(y1) && isHard(y2)) pool = pool.filter(l => !isHard(l));
+  const cansaco = [1, 0.5, 0.25].reduce((s,k,i) => s + k * (HARD[history[history.length-1-i]] ?? 0.5), 0);
+  const peso = l => Math.exp(-1.6 * cansaco * HARD[l]) * (isHard(y1) && isHard(l) ? 0.25 : 1);
+  // sorteio ponderado sem reposição (chave = u^(1/peso))
+  return pool.map(l => [Math.pow(r(), 1 / peso(l)), l]).sort((a,b) => b[0]-a[0]).map(x => x[1]).slice(0,3);
+};
+// A sequência inteira é recalculada desde o lançamento (EPOCH), então todo mundo chega na mesma letra.
+async function resolveLetters(upToOffset){
+  const t0 = Math.floor((EPOCH - Date.UTC(dateAt(0).getFullYear(), dateAt(0).getMonth(), dateAt(0).getDate())) / 864e5);
+  const days = []; for (let o = upToOffset >= t0 ? t0 : upToOffset-8; o <= upToOffset+1; o++) days.push(keyOf(dateAt(o)));
+  const tally = await Vote.tallyRange(days[0], days[days.length-1]);
+  const letters = {}, cands = {};
+  days.forEach((k,i) => {
+    const hist = days.slice(Math.max(0,i-7), i).map(d => letters[d]);
+    cands[k] = candidatesFor(k, hist);
+    const t = tally[k] || {};
+    const best = cands[k].filter(l => t[l] > 0).sort((a,b) => t[b]-t[a] || cands[k].indexOf(a)-cands[k].indexOf(b))[0];
+    letters[k] = best || cands[k][0];
+  });
+  return { letters, cands, tally };
+}
+
+let L, LETTER, CLASSES, PAR, DAYS, SPECIAL;
+function setupDay(letter){
+  rand(); // mantém a sequência do sorteio igual à versão sem votação
+  L = letter; LETTER = L.toUpperCase();
+  const R = retratoFor(dayKey);
+  // categoria do dia: uma divertida em destaque, sempre que a letra permitir
+  SPECIAL = shuffle(catsFor(R, L, true))[0] || null;
+  // em junho, a categoria do dia é sempre a de festa junina (quando a letra permite)
+  const junina = R.cats.find(c => R.meta[c].junho);
+  if (today.getMonth() === 5 && junina && countFor(R, junina, L) >= MIN_WORDS) SPECIAL = junina;
+  // evita categorias que dividem muitas respostas na letra do dia (ex.: Bicho + Passarinho)
+  // se o embaralhamento não fechar 6 categorias compatíveis, embaralha de novo (determinístico)
+  for (let tries = 0; tries < 30; tries++) {
+    CLASSES = SPECIAL ? [SPECIAL] : [];
+    for (const c of shuffle(catsFor(R, L))) {
+      if (CLASSES.length >= N_CLASSES) break;
+      if (!CLASSES.some(p => clash(R, p, c, L))) CLASSES.push(c);
+    }
+    if (CLASSES.length >= N_CLASSES) break;
+  }
+  // média do dia: por categoria, pontuação mediana das palavras conhecidas (×1/×2) × ln(1 + quantas existem).
+  // O ln pesa a facilidade da letra (categoria com muita opção = jogador acha mais rápido).
+  PAR = Math.round(PAR_K * bonusAt(PAR_SECS) * CLASSES.reduce((sum,c) => {
+    const [med, cnt] = (R.par[c] && R.par[c][L]) || [0, 0];
+    return sum + med * Math.log(1 + Math.min(cnt, 20));   // listas gigantes não facilitam além de ~20 opções
+  }, 0));
+}
+
+// bônus de tempo: 2,0× na largada, ~1,3× com 1 min, ~1,0× com 2 min, piso 0,5×
+const bonusAt = s => 0.5 + 1.5 * Math.exp(-s / 90);
+// pontos = letras x raridade; teto por categoria só corta exageros (ver data/build.py)
+const wordPts = (n, mult, cls) => Math.min(n.replace(/[^a-z]/g,"").length, TETO[cls] || 12) * mult;
+
+// PAR do dia: soma, por categoria, da pontuação mediana das palavras "conhecidas" (×1/×2)
+// com a letra, num ritmo típico (~2 min). Ajuste PAR_K com o simulador.
+const PAR_K = 0.48, PAR_SECS = 120;   // calibrado pelo simulador (v4, teto por categoria): jogador mediano ≈ 1,0× da média
+// termômetro: posição = total / média, escala de 0 a 2× a média
+// faixas calibradas para ~10% 🥶 · 15% 😐 · 35% 🙂 · 25% 🌶️ · 15% 🔥 (revisar com dados reais)
+const HEAT = [[0.33,"🥶","Gelado"],[0.62,"😐","Morno"],[1.13,"🙂","Na média"],[1.61,"🌶️","Quente"],[Infinity,"🔥","Pegando fogo"]];
+const heatOf = r => HEAT.find(h => r < h[0]);
+const median = a => { a = a.slice().sort((x,y)=>x-y); return a.length ? a[Math.floor(a.length/2)] : 0; };
+const fmt = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const exists = n => DICT.has(n) || n.split(/[ -]/).every(p => DICT.has(p));
+
+function check(cls, word){
+  const n = norm(word);
+  if (!n) return {ok:false, pts:0, tier:"t0", msg:""};
+  if (n[0] !== L) return {ok:false, pts:0, tier:"t0", msg:"letra errada"};
+  const mult = CATS[cls][n];
+  if (mult) return {ok:true, pts:wordPts(n, mult, cls), tier:"t"+mult, msg: mult === 5 ? "★ lendária! Essa nem o dicionário lembrava." : "✓ " + TIER_NAME[mult]};
+  if (!exists(n)) return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
+  return {ok:false, pts:0, tier:"t0", msg:"essa não vale nessa categoria"};
+}
+
+// mesma palavra em mais de uma categoria (ex.: "vermelho" em Cor e Bicho) só vale na primeira
+function checkAll(answers){
+  const used = new Set();
+  return answers.map(a => {
+    const r = check(a.c, a.w);
+    if (!r.ok) return r;
+    const k = norm(a.w);
+    if (used.has(k)) return {ok:false, pts:0, tier:"t0", msg:"já usou essa", rep:true};
+    used.add(k); return r;
+  });
+}
+
+// nomes das raridades: curto nos chips, brincalhão no pós-jogo
+const TIER_NAME = {1:"batida", 2:"esperta", 3:"rara", 4:"raríssima", 5:"lendária"};
+const TIER_LONG = {1:"todo mundo pensou", 2:"boa", 3:"pouca gente", 4:"ninguém pensou"};
+const DOTS = {1:"•", 2:"••", 3:"•••", 4:"••••", 5:"•••••"};
+const PHRASES = {
+  "🥶": ["Travou no 'stop', né?", "A letra venceu hoje.", "Amanhã a gente finge que isso não aconteceu.", "Deu branco geral? Acontece com os melhores.", "Hoje foi só aquecimento.", "A letra ganhou de lavada, mas amanhã tem revanche.", "Respira, toma uma água e volta amanhã.", "Até a vó teria ajudado mais, viu?"],
+  "😐": ["Respondeu o que todo mundo responde.", "Seguro. Seguro demais.", "Feijão com arroz. Alimenta, mas não surpreende.", "Jogou no modo econômico.", "Respondeu igual à tia do zap.", "Ninguém vai te zoar, mas ninguém vai te aplaudir também.", "Da próxima arrisca uma esquisitinha."],
+  "🙂": ["Tá pegando o jeito.", "Deu pra sentir um cheirinho de raridade.", "Tá esquentando!", "Mandou bem, dá pra contar pros amigos.", "Uma raridade aqui, outra ali… tô de olho.", "Mais um pouco e vira lenda do grupo.", "Bom de adedanha, hein?"],
+  "🌶️": ["Escolheu a dedo, hein.", "Seus amigos vão pedir revisão.", "Quem te ensinou essas, sua vó?", "Ardeu! Tá picante a partida.", "Vai ter print disso no grupo."],
+  "🔥": ["Isso aí é dicionário ou é você?", "Tem gente que vai acusar de cola.", "Chama o VAR, isso não é normal.", "Você engoliu um dicionário?", "Histórico. Pode se gabar sem moderação."],
+};
+const setHeader = st => { $("hdr").className = "s-" + st; document.body.dataset.s = st; window.scrollTo(0, 0); };
+
+// ---------- Jogo ----------
+const $ = id => document.getElementById(id);
+let t0 = 0, tick = null, leaves = 0, playing = false;
+// sair da aba corta a pontuação pela metade (cada saída). Saída de até 2 s não conta
+// (notificação, toque sem querer); pesquisar no Google leva mais que isso.
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  // voltou ao app num outro dia (celular deixa a aba aberta dias): carrega a letra nova
+  if (!document.hidden && !playing && !OFFSET && keyOf(new Date()) !== dayKey) { location.reload(); return; }
+  if (!playing) return;
+  if (document.hidden) hiddenAt = performance.now();
+  else if (hiddenAt && performance.now() - hiddenAt > 2000) { leaves++; if (play) { play.leaves = leaves; savePlay(play); } }
+});
+
+// partida em andamento fica salva: recarregar a página continua o relógio de onde estava
+// (e conta como saída da aba), em vez de dar um relógio novo a quem já viu letra e categorias
+const PLAY = "adedo-play-" + dayKey;
+const savePlay = p => { try{ localStorage.setItem(PLAY, JSON.stringify(p)); }catch(e){} };
+let play = null;
+function start(resume){
+  play = resume || {at: Date.now(), leaves: 0, ans: {}};
+  if (resume) play.leaves = (play.leaves || 0) + 1;
+  play.ans ||= {};
+  leaves = play.leaves || 0;
+  savePlay(play);
+  $("intro").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  setHeader("game");
+  $("support").classList.add("hidden");   // não distrai nem leva toque acidental durante a partida
+  $("selo").textContent = LETTER; $("selo").classList.add("flip");
+  playing = true;
+  try{ localStorage.setItem("adedo-seen","1"); }catch(e){}
+  $("fields").innerHTML = CLASSES.map((c,i)=>`<div class="fld ${c===SPECIAL?"special":""}">${c===SPECIAL?'<div class="sptag">★ CATEGORIA DO DIA</div>':''}<label for="f${i}"><span>${c}${META[c].dificil ? '<span class="hard">difícil</span>' : ''}</span><span class="st" aria-live="polite"></span></label><input id="f${i}" data-c="${c}" autocomplete="off" spellcheck="false" placeholder="com ${LETTER}…"></div>`).join("");
+  const inputs = [...document.querySelectorAll("#fields input")];
+  const validate = el => {
+    const r = checkAll(inputs.map(x => ({c: x.dataset.c, w: x.value})))[inputs.indexOf(el)], st = el.previousElementSibling.querySelector(".st");
+    // só acusa erro de existência/categoria depois que a pessoa sai do campo ou dá Enter
+    const showErr = (el.dataset.touched || r.rep) && !r.ok && r.msg;
+    st.textContent = r.ok ? r.msg : (r.msg==="letra errada" || showErr ? r.msg : "");
+    st.className = "st " + (r.ok ? "ok" : st.textContent ? "bad" : "");
+    if (r.ok && +r.tier[1] >= 3 && el.dataset.pop !== r.tier) { el.dataset.pop = r.tier; st.classList.add(r.tier === "t5" ? "lend" : "pop"); }
+    if (r.ok && r.tier === "t5") st.classList.add("t5");   // brilho dourado da lendária (CSS .st.ok.t5)
+    el.className = r.ok ? "ok" : st.textContent ? "bad" : "";
+    const feitas = checkAll(inputs.map(x => ({c: x.dataset.c, w: x.value}))).filter(r => r.ok).length;
+    $("stop").disabled = !feitas;
+    $("prog").textContent = `PREENCHA COM A LETRA ${LETTER} · ${feitas} DE ${inputs.length}`;
+    // a palavra repetida pode estar em outro campo: atualiza os vizinhos que repetem esta
+    if (!el.dataset.viz) inputs.forEach(x => { if (x !== el && x.value) { x.dataset.viz = 1; validate(x); delete x.dataset.viz; } });
+  };
+  inputs.forEach((el,i) => {
+    if (typeof play.ans[el.dataset.c] === "string") { el.value = play.ans[el.dataset.c].slice(0, 80); el.dataset.touched = 1; validate(el); }
+    el.addEventListener("input", () => { delete el.dataset.touched; validate(el); play.ans[el.dataset.c] = el.value; savePlay(play); });
+    el.addEventListener("blur", () => { el.dataset.touched = 1; validate(el); });
+    el.addEventListener("keydown", e => { if (e.key==="Enter") { el.dataset.touched = 1; validate(el); (inputs[i+1]||el).focus(); } });
+  });
+  inputs[0].focus();
+  t0 = performance.now() - Math.max(0, Date.now() - play.at);
+  tick = setInterval(() => {
+    const s = (performance.now()-t0)/1000;
+    const b = bonusAt(s);
+    $("htime").textContent = fmt(s);
+    $("hbonus").textContent = "×" + b.toFixed(1).replace(".",",");
+    $("hr").classList.toggle("low", b < 1);
+  }, 100);
+}
+
+function stop(){
+  clearInterval(tick);
+  playing = false;
+  const secs = (performance.now()-t0)/1000;
+  const answers = [...document.querySelectorAll("#fields input")].map(el => ({c:el.dataset.c, w:el.value.trim()}));
+  const res = {day:dayKey, secs, answers, leaves};
+  try{ localStorage.setItem("adedo-"+dayKey, JSON.stringify(res)); localStorage.removeItem(PLAY); }catch(e){}
+  showResult(res);
+}
+
+function showResult(res){
+  $("intro").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("support").classList.remove("hidden");
+  setHeader("post");
+  $("selo").textContent = LETTER;
+  $("cmhead").textContent = `COMANDA Nº ${dayNum} · LETRA ${LETTER} · ${String(today.getDate()).padStart(2,"0")}/${String(today.getMonth()+1).padStart(2,"0")}`;
+  $("hr").classList.remove("low");
+  $("hr").innerHTML = `<small>parou em</small><span id="htime">${fmt(res.secs)}</span>`;
+  const bonus = bonusAt(res.secs);
+  let sum = 0;
+  const chk = checkAll(res.answers);
+  const scored = res.answers.map((a,i) => { const s = chk[i]; sum += s.pts; return {...a, ...s}; });
+  const complete = scored.every(s => s.ok);
+  const lv = res.leaves || 0;
+  const total = Math.round(sum * bonus * (complete ? COMPLETE_BONUS : 1) * Math.pow(TAB_PENALTY, lv));
+  const f2 = x => x.toFixed(2).replace(".",",");
+  const ratio = PAR ? total / PAR : 1, heat = heatOf(ratio);
+  // guarda o resultado (para estatísticas e sequência)
+  try{ localStorage.setItem("adedo-"+dayKey, JSON.stringify({...res, total, heat: heat[1]})); }catch(e){}
+  const pr = rng(seedOf(dayKey) ^ 0x51ab)();
+  const frases = PHRASES[heat[1]];
+  // (a) resultado
+  $("hemoji").textContent = heat[1];
+  $("total").innerHTML = `${total.toLocaleString("pt-BR")}<small>pts</small>`;
+  $("phrase").textContent = frases[Math.floor(pr * frases.length)];
+  $("thermo").innerHTML = `<div class="tbar"><div class="tavg"></div><div class="tdot" style="left:${Math.min(Math.max(ratio/2,0.02),0.98)*100}%"></div></div>
+    <div class="tscale"><span>0</span><span>média do dia <b>${PAR}</b></span><span>${PAR*2}+</span></div>`;
+  const linha = (a, b) => `<div><span>${a}</span><span>${b}</span></div>`;
+  $("calc").innerHTML = linha("subtotal", sum) + linha(`rapidez · ${fmt(res.secs)}`, "×" + f2(bonus)) +
+    (complete ? linha("completou as 6", "×1,30") : "") + (lv ? linha(`saiu da aba ${lv}x`, "×" + f2(Math.pow(TAB_PENALTY, lv))) : "");
+  // respostas
+  $("rows").innerHTML = scored.map(s => {
+    const m = s.ok ? +s.tier[1] : 0;
+    const tag = s.ok ? `<span class="tag ${s.tier}">${m === 5 ? "★ " : ""}${TIER_NAME[m]}</span>`
+                     : (s.w ? `<span class="tag t0">${s.rep ? "repetida" : "não valeu"}</span>` : `<span class="tag blank">deu branco</span>`);
+    return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
+  }).join("") + `<div class="support"><button type="button" id="supWrong">algo errado aqui? reportar</button></div>`;
+  // (c) as que ninguém lembrou: 1 raríssima por categoria em que ficou em branco, errou ou foi no óbvio
+  const rr = rng(seedOf(dayKey) ^ 0x7777);
+  // prefere as que a pessoa reconhece (RARAS: curadas, com a grafia original); senão, qualquer ×4
+  const rares = scored.filter(s => !s.ok || s.tier === "t1").map(s => {
+    // lendárias (×5) nunca aparecem aqui: são a surpresa de quem acerta
+    let ws = Object.values((typeof RARAS !== "undefined" && RARAS[s.c]) || {}).filter(w => norm(w)[0] === L && CATS[s.c][norm(w)] !== 5);
+    return ws.length ? {c: s.c, w: ws[Math.floor(rr() * ws.length)]} : null;
+  }).filter(Boolean);
+  const rareHTML = r => { const t = CATS[r.c][norm(r.w)] || 4;
+    return `<div class="rare"><span class="c">${r.c}</span><span class="w">${esc(r.w)}</span><span class="tag t${t}"><span class="dots">${DOTS[t]}</span>${TIER_NAME[t]}</span></div>`; };
+  $("rares").classList.toggle("hidden", !rares.length);
+  $("rares").innerHTML = `<h3>As que ninguém lembrou</h3>${rares.slice(0,3).map(rareHTML).join("")}<div id="rmore"></div>` +
+    (rares.length > 3 ? `<button class="linkbtn" id="rbtn">ver todas</button>` : "");
+  // "algo errado aqui?": escolhe uma das palavras da partida (ou das raras) para reportar
+  supPicks = [...scored.filter(s => s.w).map(s => ({c: s.c, w: s.w})), ...rares];
+  $("supWrong").onclick = () => supOpen("erro", null, supPicks);
+  if ($("rbtn")) $("rbtn").onclick = () => { $("rmore").innerHTML = rares.slice(3).map(rareHTML).join(""); $("rbtn").remove(); };
+  renderStats();
+  renderVote();
+  startCountdown();
+  renderRank(total, heat, ratio);
+  $("share").onclick = () => {
+    const sq = {t5:"⭐",t4:"🟪",t3:"🟩",t2:"🟨",t1:"⬜",t0:"⬛"};
+    const txt = `ADEDO nº ${dayNum} · letra ${LETTER} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
+    const full = txt + (rankPct != null ? ` · melhor que ${rankPct}%` : "") + "\nJoga hoje: " + location.origin + location.pathname;
+    const copied = () => { $("share").textContent="Copiado! Manda no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(()=>{});   // celular: menu nativo (WhatsApp etc.)
+    else if (navigator.clipboard) navigator.clipboard.writeText(full).then(copied, () => prompt("Copie o resultado:", full));
+    else prompt("Copie o resultado:", full);
+  };
+}
+
+const esc = x => String(x).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+// (b2) ranking anônimo do dia: percentil + histograma (só com Supabase; nada de número falso)
+let rankPct = null;
+async function renderRank(total, heat, ratio){
+  if (!Vote.remote) return;
+  await Vote.sendScore(dayKey, total, HEAT.indexOf(heat));
+  const st = await Vote.dayStats(dayKey, total);
+  if (!st || !st.n) return;
+  const n = Number(st.n), pctEl = $("pct");
+  pctEl.classList.remove("hidden");
+  if (n < 30) {
+    pctEl.innerHTML = `<span class="mut">Poucos jogaram até agora — volte mais tarde pra ver sua posição.</span>`;
+    return;
+  }
+  const p = Math.round(100 * Number(st.below) / (n - 1));
+  rankPct = p;
+  pctEl.innerHTML = p >= 99 ? `Top 1% do dia. Respeita.` : `melhor que <b>${p}%</b> de quem jogou até agora`;
+  // termômetro passa a marcar a média real dos jogadores
+  const avg = Number(st.avg);
+  if (avg > 0) $("thermo").querySelector(".tscale span:nth-child(2)").innerHTML = `média de hoje <b>${avg}</b>`;
+  const bins = st.bins.map(Number), w = Number(st.w), mx = Math.max(1, ...bins), me = Math.min(9, Math.floor(total / w));
+  $("rank").classList.remove("hidden");
+  $("rank").innerHTML = `<h3>como foi o dia</h3><div class="sub">${n.toLocaleString("pt-BR")} jogadores até agora</div>
+    <div class="hist" style="--n:10;height:64px">${bins.map((c,i) => `<div class="col ${i===me?"me":""}">${i===me?"<span>você</span>":""}<i style="height:${Math.round(100*c/mx)}%"></i></div>`).join("")}</div>
+    <div class="histlab" style="display:flex;justify-content:space-between;font-size:15px"><span>0</span><span>${w*10}+</span></div>`;
+}
+
+// (s) suporte: sugerir palavra / reportar erro / reportar ofensa
+const SUP = {
+  sugerir: ["Faltou alguma?", "Manda a palavra e a categoria. Se for boa, entra no jogo.", "Valeu! Anotado."],
+  erro:    ["Achou um erro?", "Palavra que devia valer e não valeu (ou o contrário)? Conta pra gente.", "Valeu, vamos conferir."],
+  ofensa:  ["Reportar ofensa", "O banco de palavras do Adedo passou por uma revisão cuidadosa para tirar ofensas, preconceito e discriminação de qualquer tipo. O Adedo é pra ser só diversão e repudia qualquer forma de preconceito. Viu algo que ofende? Avise que a gente tira na hora.", "Obrigado por avisar. A gente revisa com prioridade."],
+};
+let supKind = "sugerir", supCtx = null, supPicks = [];
+function supSet(k){
+  supKind = k;
+  $("supT").textContent = SUP[k][0]; $("supS").textContent = SUP[k][1];
+  $("supW").placeholder = k === "sugerir" ? "qual palavra faltou?" : !$("supP").classList.contains("hidden") ? "ou digite outra palavra" : "qual palavra?";
+  $("sup").querySelectorAll(".opts .opt").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+}
+function supLock(on){
+  $("supW").readOnly = $("supC").disabled = on;
+  $("supW").style.opacity = $("supC").style.opacity = on ? .7 : 1;
+}
+function supOpen(k, ctx, picks){
+  supCtx = ctx || null;
+  $("supP").classList.toggle("hidden", !picks);
+  if (picks) {
+    $("supP").innerHTML = `<option value="">qual palavra?</option>` + picks.map((p,i) => `<option value="${i}">${esc(p.w)} · ${esc(p.c)}</option>`).join("");
+    $("supP").onchange = () => { const p = picks[$("supP").value]; $("supW").value = p ? p.w : ""; $("supC").value = p ? p.c : ""; supLock(!!p); };
+  }
+  $("supC").innerHTML = `<option value="">categoria (opcional)</option>` + Object.keys(CATS).sort((a,b)=>a.localeCompare(b,"pt")).map(c => `<option>${esc(c)}</option>`).join("");
+  $("supW").value = ctx ? ctx.w : ""; $("supC").value = ctx ? ctx.c : "";
+  supLock(!!ctx);
+  $("supX").value = ""; $("supGo").disabled = false; $("supGo").textContent = "Enviar";
+  supSet(k);
+  supBack = document.activeElement;
+  $("sup").classList.remove("hidden");
+  ($("supP").classList.contains("hidden") ? (ctx ? $("supX") : $("supW")) : $("supP")).focus();
+}
+let supBack = null;
+const supClose = () => { $("sup").classList.add("hidden"); if (supBack && supBack.focus) supBack.focus(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sup").classList.contains("hidden")) supClose(); });
+$("sup").onclick = e => { if (e.target === $("sup")) supClose(); };
+$("supNo").onclick = supClose;
+$("sup").querySelectorAll(".opts .opt").forEach(b => b.onclick = () => supSet(b.dataset.k));
+$("support").querySelectorAll("button").forEach(b => b.onclick = () => supOpen(b.dataset.k));
+$("supGo").onclick = async () => {
+  const w = $("supW").value.trim(), c = $("supC").value, x = $("supX").value.trim();
+  if (!w && !x) { $("supW").focus(); return; }
+  $("supGo").disabled = true;
+  const ok = await Vote.report({kind: supKind, cat: c || null, word: w || null, letter: LETTER.toLowerCase(), day: dayKey, text: x});
+  if (!ok) { $("supGo").disabled = false; $("supGo").textContent = "Não deu, tenta de novo"; return; }
+  $("supT").textContent = SUP[supKind][2] + (Vote.remote ? "" : " (modo de teste: ficou só neste navegador)");
+  $("supS").textContent = "";
+  setTimeout(supClose, 1600);
+};
+
+// (d) estatísticas: jogados · média · sequência · melhor (distribuição ao tocar)
+function renderStats(){
+  const games = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!/^adedo-\d{4}-\d\d-\d\d$/.test(k)) continue;
+    try { const r = JSON.parse(localStorage.getItem(k)); if (r.total != null) games.push({day: k.slice(6), ...r}); } catch(e){}
+  }
+  const played = new Set(games.map(g => g.day));
+  let seq = 0; for (let o = OFFSET; played.has(keyOf(dateAt(o))); o--) seq++;
+  const before = games.some(g => g.day < dayKey);
+  const avg = games.length ? Math.round(games.reduce((s,g) => s + g.total, 0) / games.length) : 0;
+  const bestG = games.reduce((m,g) => (!m || g.total > m.total) ? g : m, null);
+  const best = bestG ? `${bestG.heat ? `<em>${bestG.heat}</em>` : ""}${bestG.total}` : 0;
+  let prev = 0; for (let o = OFFSET-2; played.has(keyOf(dateAt(o))); o--) prev++;   // sequência que terminou anteontem
+  const seqTxt = seq === 1 && prev >= 2 && !played.has(keyOf(dateAt(OFFSET-1))) ? `<div class="mut center">a sequência zerou, a letra não perdoa</div>` : "";
+  const dist = HEAT.map(h => [h[1], games.filter(g => g.heat === h[1]).length]);
+  const mx = Math.max(1, ...dist.map(d => d[1]));
+  // primeira partida: média, melhor e sequência seriam todos o mesmo número, então só um recado
+  if (games.length <= 1) {
+    $("stats").innerHTML = `<div class="first"><b>Primeira partida na caderneta!</b><br>Volte amanhã pra começar a sequência.</div>`;
+    return;
+  }
+  $("stats").innerHTML = `<div class="stats" id="stbtn">
+      <div><b>${games.length}</b><span>jogados</span></div><div><b>${avg}</b><span>média</span></div>
+      <div><b>${seq}</b><span>${seq === 1 ? "dia seguido" : "dias seguidos"}</span></div><div><b>${best}</b><span>melhor</span></div></div>${seqTxt}
+    <div class="dist hidden" id="dist">${dist.map(([e,n]) => `<div><span>${e}</span><i style="width:${Math.round(80*n/mx)}%"></i><span>${n}</span></div>`).join("")}</div>`;
+  $("stbtn").onclick = () => $("dist").classList.toggle("hidden");
+}
+
+// (e) contagem para a nova letra (meia-noite local)
+let cdTimer = null;
+function startCountdown(){
+  clearInterval(cdTimer);
+  const upd = () => {
+    const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
+    const s = Math.max(0, Math.floor((mid - now) / 1000));
+    $("countdown").textContent = [s/3600, s%3600/60, s%60].map(x => String(Math.floor(x)).padStart(2,"0")).join(":");
+    if (s === 0 && !playing && !OFFSET) setTimeout(() => location.reload(), 1500);   // letra nova
+  };
+  upd(); cdTimer = setInterval(upd, 1000);
+}
+
+// ---------- Votação da letra de amanhã ----------
+const tomorrowKey = keyOf(dateAt(OFFSET+1));
+function renderVote(){
+  const cands = DAYS.cands[tomorrowKey], mine = Vote.myVote(tomorrowKey);
+  const t = DAYS.tally[tomorrowKey] || {}, total = cands.reduce((s,l)=>s+(t[l]||0),0);
+  $("vote").innerHTML = `<h3>${mine ? "Seu voto para amanhã" : "Vote na letra de amanhã"}</h3>
+    <div class="vbtns">${cands.map(l=>`<button class="vbtn ${mine===l?"mine":""}" data-l="${l}" ${mine?"disabled":""}>${l.toUpperCase()}</button>`).join("")}</div>
+    ${mine ? cands.map(l=>`<div class="vbar"><span>${l.toUpperCase()}</span><i><b style="width:${total?Math.round(100*(t[l]||0)/total):0}%"></b></i><span>${t[l]||0}</span></div>`).join("")
+           : `<div class="mut">A mais votada até meia-noite vira a letra de amanhã.</div>`}
+    ${Vote.remote || !isDev ? "" : `<div class="mut" style="font-size:12px">modo local: os votos ficam só neste navegador</div>`}`;
+  $("vote").querySelectorAll(".vbtn").forEach(b => b.onclick = async () => {
+    const r = await Vote.cast(tomorrowKey, b.dataset.l);
+    if (!r.ok) { alert(r.msg); return; }
+    DAYS = await resolveLetters(OFFSET); renderVote();
+  });
+}
+
+// ---------- Tema claro/escuro ----------
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  try{ localStorage.setItem("adedo-theme", t); }catch(e){}
+  $("theme").textContent = t === "dark" ? "☀️ Tema claro" : "🌙 Tema escuro";
+  document.querySelector('meta[name=theme-color]').content = "#0B1230";
+};
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+setTheme(document.documentElement.dataset.theme || "light");
+
+// ---------- Início ----------
+const isDev = LOCAL_DEV;
+if (isDev) $("dev").innerHTML = `<a href="?d=${OFFSET+1}">avançar 1 dia →</a>${OFFSET ? `<a href="?d=${OFFSET-1}">← voltar 1 dia</a><a href="?">hoje</a>` : ""}`;
+// revelação da letra na plaqueta (0,6 s) e só então o relógio começa
+$("go").onclick = () => {
+  if ($("go").disabled) return;
+  $("go").disabled = true;
+  $("plaqueL").textContent = LETTER; $("plaque").classList.add("reveal");
+  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => { $("go").disabled = false; start(); }, calmo ? 250 : 750);
+};
+$("stop").onclick = stop;
+$("go").disabled = true;
+(async () => {
+  DAYS = await resolveLetters(OFFSET);
+  setupDay(DAYS.letters[dayKey]);
+  $("edicao").textContent = "EDIÇÃO Nº " + dayNum;
+  $("gnum").textContent = "Nº " + dayNum;
+  $("hdate").textContent = (today.toLocaleDateString("pt-BR", {weekday: "short"}).replace(".", "") + " · " + String(today.getDate()).padStart(2,"0") + " " + today.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")).toUpperCase();
+  $("go").disabled = false;
+  // quem já jogou alguma vez vê a tela enxuta; o tutorial fica a um toque ("Como joga?")
+  let veteran = false;
+  try{ veteran = !!localStorage.getItem("adedo-seen") || Object.keys(localStorage).some(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)); }catch(e){}
+  if (veteran) {
+    const played = new Set(Object.keys(localStorage).filter(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)).map(k => k.slice(6)));
+    let seq = 0; for (let o = OFFSET-1; played.has(keyOf(dateAt(o))); o--) seq++;
+    $("wtitle").textContent = seq >= 2 ? "Bora manter a sequência!" : "Bora de novo?";
+    $("wtext").innerHTML = seq >= 2 ? `<b>${seq} dias seguidos.</b> Não deixa quebrar.` : "Uma letra, 6 categorias, e o relógio correndo.";
+    if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
+    $("welcome").classList.remove("hidden");
+    $("howto").classList.remove("hidden");
+    $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras"; };
+  } else $("sheet").classList.remove("hidden");
+  try{ Object.keys(localStorage).filter(k => k.startsWith("adedo-play-") && k !== PLAY).forEach(k => localStorage.removeItem(k)); }catch(e){}
+  let saved = null; try{ saved = localStorage.getItem("adedo-"+dayKey); }catch(e){}
+  let savedRes = null;
+  if (saved) { try { savedRes = JSON.parse(saved); } catch(e){ try{ localStorage.removeItem("adedo-"+dayKey); }catch(_){} } }   // registro corrompido: descarta
+  let emJogo = null; try{ emJogo = JSON.parse(localStorage.getItem(PLAY)); }catch(e){}
+  if (savedRes && Array.isArray(savedRes.answers)) showResult(savedRes);
+  else if (emJogo && typeof emJogo.at === "number" && emJogo.at <= Date.now()) start(emJogo);   // recarregou no meio: continua
+  if (isDev) $("intro").insertAdjacentHTML("beforeend", `<p class="center dev">${$("dev").innerHTML}</p>`);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+*
+!.gitignore
+!index.html
+!data.js
+!config.js
+!vote.js
+!sorteio.js
+!fonts/
+!fonts/*
+!.nojekyll
