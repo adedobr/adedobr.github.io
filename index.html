@@ -233,6 +233,8 @@
   .modal .card{width:100%;max-width:440px;background:var(--sheet);color:var(--ink);border-top:2px solid var(--ink);border-radius:14px 14px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
   .modal h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15}
   .modal .ctx{font-size:14px;line-height:1.45;color:var(--mut)}
+  .credito{text-align:center;font-size:11px;color:var(--mut);margin:0 0 12px} .credito a{color:inherit}
+  .w .como{color:var(--mut);font-size:.85em}
   .modal .support{justify-content:flex-start;opacity:1;color:var(--mut);font-size:12px}
   .opts{display:flex;gap:8px}
   .opt{text-align:left;font-size:15px;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;color:var(--ink);background:#fff}
@@ -334,6 +336,7 @@
     <p class="center dev" id="dev"></p>
   </section>
   <div class="support" id="support"><button type="button" data-k="sugerir">sugerir palavra</button>·<button type="button" data-k="erro">reportar erro</button>·<button type="button" data-k="ofensa">reportar ofensa</button></div>
+  <p class="credito">Parte das palavras vem do <a href="https://pt.wiktionary.org" target="_blank" rel="noopener">Wikcionário</a> (CC BY-SA 4.0).</p>
   <div class="modal hidden" id="sup" role="dialog" aria-modal="true" aria-labelledby="supT"><div class="card" style="max-height:85vh;overflow:auto">
     <h3 id="supT"></h3><div class="ctx" id="supS"></div>
     <div class="opts"><button type="button" class="opt" data-k="sugerir">Sugestão</button><button type="button" class="opt" data-k="erro">Erro</button><button type="button" class="opt" data-k="ofensa">Ofensa</button></div>
@@ -347,10 +350,10 @@
   <button class="tbtn" id="theme" type="button"></button>
 </main>
 
-<script src="data.js?v=49"></script>
+<script src="data.js?v=50"></script>
 <script src="config.js?v=16"></script>
 <script src="vote.js?v=17"></script>
-<script src="sorteio.js?v=11"></script>
+<script src="sorteio.js?v=12"></script>
 <script>
 const DICT = new Set(DICT_RAW.split(" "));
 const N_CLASSES = 6, MIN_WORDS = 8, MIN_HARD = 5, COMPLETE_BONUS = 1.3, TAB_PENALTY = 0.5;
@@ -392,7 +395,7 @@ const ALFABETO = "abcdefghijlmnopqrstuvz".split("");
 // duas categorias "brigam" se mais de 20% das respostas da menor (na letra) também valem na outra
 const CLASH_MAX = 0.2;
 function retratoDe(CATS, META){
-  const cats = Object.keys(CATS);
+  const cats = Object.keys(CATS).filter(c => !META[c].fora);   // fora do sorteio (ex.: Bicho d'água, que vale dentro de Bicho)
   const por = {};   // por[c][L] = palavras da categoria c que começam com L
   for (const c of cats) { por[c] = {}; for (const w of Object.keys(CATS[c])) (por[c][w[0]] ||= []).push(w); }
   const n = {}; for (const c of cats) { n[c] = {}; for (const L of ALFABETO) n[c][L] = (por[c][L] || []).length; }
@@ -528,8 +531,33 @@ function check(cls, word){
   if (n[0] !== L) return {ok:false, pts:0, tier:"t0", msg:"letra errada"};
   const mult = CATS[cls][n];
   if (mult) return {ok:true, pts:wordPts(n, mult, cls), tier:"t"+mult, msg: mult === 5 ? "★ lendária! Essa nem o dicionário lembrava." : "✓ " + TIER_NAME[mult]};
-  if (!exists(n)) return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
+  if (!exists(n)) {
+    const q = quase(cls, n);
+    if (q) { const m = CATS[cls][q]; return {ok:true, pts:wordPts(q, m, cls), tier:"t"+m, como:q, msg:"✓ valeu como " + q}; }
+    return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
+  }
   return {ok:false, pts:0, tier:"t0", msg:"essa não vale nessa categoria"};
+}
+// erro de digitação: palavra que não existe, com 6+ letras, a 1 erro (troca, falta, sobra ou inversão
+// de duas vizinhas) de UMA única resposta da categoria -> vale como ela ("langerie" -> lingerie)
+const POR_LETRA = {};
+const perto1 = (a, b) => {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i+1) === b.slice(i+1) ||
+    (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2));
+  const [c, l] = a.length < b.length ? [a, b] : [b, a];
+  return c.slice(i) === l.slice(i+1);
+};
+function quase(cls, n){
+  if (n.replace(/[^a-z]/g,"").length < 6) return null;
+  const k = cls + "|" + n[0];
+  const lista = POR_LETRA[k] ||= Object.keys(CATS[cls]).filter(w => w[0] === n[0]);
+  const achou = lista.filter(w => perto1(n, w));
+  if (!achou.length) return null;
+  const so = w => w.replace(/ /g, "");   // "mae d agua" e "mae dagua" são a mesma resposta
+  if (achou.some(w => so(w) !== so(achou[0]))) return null;   // ambíguo: não chuta
+  return achou.reduce((a, b) => CATS[cls][b] > CATS[cls][a] ? b : a);
 }
 
 // mesma palavra em mais de uma categoria (ex.: "vermelho" em Cor e Bicho) só vale na primeira
@@ -538,7 +566,7 @@ function checkAll(answers){
   return answers.map(a => {
     const r = check(a.c, a.w);
     if (!r.ok) return r;
-    const k = norm(a.w);
+    const k = r.como || norm(a.w);
     if (used.has(k)) return {ok:false, pts:0, tier:"t0", msg:"já usou essa", rep:true};
     used.add(k); return r;
   });
@@ -670,7 +698,7 @@ function showResult(res){
     const m = s.ok ? +s.tier[1] : 0;
     const tag = s.ok ? `<span class="tag ${s.tier}">${m === 5 ? "★ " : ""}${TIER_NAME[m]}</span>`
                      : (s.w ? `<span class="tag t0">${s.rep ? "repetida" : "não valeu"}</span>` : `<span class="tag blank">deu branco</span>`);
-    return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
+    return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}${s.como ? `<small class="como"> → ${esc(s.como)}</small>` : ""}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
   }).join("") + `<div class="support"><button type="button" id="supWrong">algo errado aqui? reportar</button></div>`;
   // (c) as que ninguém lembrou: 1 raríssima por categoria em que ficou em branco, errou ou foi no óbvio
   const rr = rng(seedOf(dayKey) ^ 0x7777);
