@@ -21,11 +21,18 @@ const Vote = (() => {
   async function tallyRange(from, to) {
     const out = {};
     if (remote) {
-      try {
-        // contagem agregada no servidor (RPC vote_tally): não expõe o id dos votantes e não sofre o corte de 1000 linhas
-        const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/vote_tally`, { method: "POST", headers: H, body: JSON.stringify({ d_from: from, d_to: to }) });
-        if (r.ok) for (const v of await r.json()) { (out[v.day] = out[v.day] || {})[v.letter] = Number(v.n); }
-      } catch (e) { console.warn("votação offline", e); }
+      // contagem agregada no servidor (RPC vote_tally): não expõe o id dos votantes e não sofre o corte de 1000 linhas.
+      // O servidor só devolve 15 dias por chamada (d_from + 14), então pede em blocos de 15 e junta.
+      const iso = t => new Date(t).toISOString().slice(0, 10);
+      const blocos = [];
+      for (let t = Date.parse(from + "T00:00:00Z"), fim = Date.parse(to + "T00:00:00Z"); t <= fim; t += 15 * 864e5)
+        blocos.push([iso(t), iso(Math.min(t + 14 * 864e5, fim))]);
+      await Promise.all(blocos.map(async ([a, b]) => {
+        try {
+          const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/vote_tally`, { method: "POST", headers: H, body: JSON.stringify({ d_from: a, d_to: b }) });
+          if (r.ok) for (const v of await r.json()) { (out[v.day] = out[v.day] || {})[v.letter] = Number(v.n); }
+        } catch (e) { console.warn("votação offline", e); }
+      }));
       return out;
     }
     for (let i = 0; i < localStorage.length; i++) {

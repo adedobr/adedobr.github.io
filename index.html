@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1230">
 <!-- CSP: o GitHub Pages não deixa configurar cabeçalhos, então vai por meta. Só o próprio site + Supabase; sem frames, forms nem <base>. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://gnovgzyevsjdciwdwqyt.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Adedo — a maior adedanha do Brasil</title>
 <meta name="description" content="A maior adedanha do Brasil: uma letra por dia, seis categorias, e quanto mais rara a resposta, mais pontos.">
 <meta property="og:type" content="website">
@@ -367,7 +367,7 @@
 
 <script src="data.js?v=52"></script>
 <script src="config.js?v=16"></script>
-<script src="vote.js?v=18"></script>
+<script src="vote.js?v=19"></script>
 <script src="sorteio.js?v=14"></script>
 <script>
 const DICT = new Set(DICT_RAW.split(" "));
@@ -703,7 +703,7 @@ function showResult(res){
     return ws.length ? {c: s.c, w: ws[Math.floor(rr() * ws.length)]} : null;
   }).filter(Boolean);
   const rareHTML = r => { const t = CATS[r.c][norm(r.w)] || 4;
-    return `<div class="rare"><span class="c">${r.c}</span><span class="w">${esc(r.w)}</span><span class="tag t${t}"><span class="dots">${DOTS[t]}</span>${TIER_NAME[t]}</span></div>`; };
+    return `<div class="rare"><span class="c">${esc(r.c)}</span><span class="w">${esc(r.w)}</span><span class="tag t${t}"><span class="dots">${DOTS[t]}</span>${TIER_NAME[t]}</span></div>`; };
   $("rares").classList.toggle("hidden", !rares.length);
   $("rares").innerHTML = `<h3>As que ninguém lembrou</h3>${rares.slice(0,3).map(rareHTML).join("")}<div id="rmore"></div>` +
     (rares.length > 3 ? `<button class="linkbtn" id="rbtn">ver todas</button>` : "");
