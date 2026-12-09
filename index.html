@@ -293,6 +293,32 @@
   .comanda .support{opacity:1}
   .comanda .support button{font-size:14px}
   #supNo{opacity:1}
+  /* ritual diário (beta 0.3): sequência, "Ontem no Adedo", contador, amanhã tem */
+  .streak{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--cream2)}
+  .streak .fogo{color:var(--gold);font-weight:600;letter-spacing:.04em;white-space:nowrap}
+  .cal{display:flex;gap:6px}
+  .cal span{display:flex;flex-direction:column;align-items:center;gap:1px;width:16px;font-size:12px;line-height:1.1;color:var(--cream2)}
+  .cal b{font-weight:400;font-size:13px;color:var(--edge)} .cal .on b{color:var(--gold)}
+  .cal .hj b{color:var(--paper)}
+  .count{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--cream2);margin-top:12px}
+  .count b{color:var(--paper);font-weight:600}
+  /* recorte de jornal sobre o fundo escuro */
+  .recorte{background:#EDE7D6;color:var(--ink);padding:16px 16px 14px;transform:rotate(-.6deg);box-shadow:0 10px 26px rgba(0,0,0,.4);text-align:left;
+    clip-path:polygon(0 3px,4% 0,9% 3px,15% 1px,22% 3px,30% 0,38% 2px,46% 0,55% 3px,63% 1px,71% 3px,79% 0,87% 2px,94% 0,100% 3px,100% calc(100% - 2px),95% 100%,88% calc(100% - 3px),80% 100%,72% calc(100% - 2px),63% 100%,55% calc(100% - 3px),46% 100%,37% calc(100% - 2px),29% 100%,20% calc(100% - 3px),12% 100%,5% calc(100% - 2px),0 100%)}
+  .recorte summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:32px}
+  .recorte summary::-webkit-details-marker{display:none}
+  .recorte summary h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;border-bottom:3px double var(--ink);padding-bottom:2px}
+  .recorte summary span{font-family:var(--mono);font-size:12px;color:var(--mut);white-space:nowrap}
+  .recorte summary span::after{content:"abrir ▾"} .recorte[open] summary span::after{content:"fechar ▴"}
+  .recorte .dt{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--mut);margin-top:6px;text-transform:uppercase}
+  .recorte ul{list-style:none;margin-top:8px;columns:1}
+  .recorte li{font-size:15px;line-height:1.35;padding:6px 0;border-top:1px solid #CFC7B2}
+  .recorte li b{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--blue)}
+  .recorte li.dest{font-weight:600}
+  .recorte li.lend{color:#6B4E00}
+  .cmfoot{font-size:12px;line-height:1.5;text-align:center;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+  .cmfoot b{color:var(--ink);font-weight:600}
+  .cmfoot .amanha{font-size:13px;color:var(--ink)} .cmfoot .amanha b{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--blue)}
 </style>
 </head>
 <body data-s="intro">
@@ -301,6 +327,7 @@
     <div class="topline"><span id="edicao">EDIÇÃO</span><span id="hdate"></span></div>
     <div class="brand">Adedo</div>
     <div class="brandsub">A MAIOR ADEDANHA DO BRASIL</div>
+    <div class="streak hidden" id="streak"></div>
   </div>
   <div class="gbar">
     <div><span class="brand">Adedo</span><span class="gnum" id="gnum"></span></div>
@@ -314,7 +341,9 @@
       <div class="plaque" id="plaque"><span id="plaqueL" aria-live="polite">?</span></div>
       <p class="firstline hidden" id="firstline">Pense na palavra que ninguém mais vai pensar.</p>
       <div class="hl2 hidden" id="wspecial"></div>
+      <div class="count hidden" id="countIntro"></div>
     </div>
+    <details class="recorte hidden" id="ontemIntro"></details>
     <!-- quem chega pela primeira vez: tutorial -->
     <div class="sheet hidden" id="sheet">
       <h2>Escolha a palavra<br><em>a dedo.</em></h2>
@@ -351,9 +380,12 @@
       <div class="pctline hidden" id="pct"></div>
       <div class="phrase" id="phrase"></div>
       <div class="thermo" id="thermo"></div>
+      <div class="dash"></div>
+      <div class="cmfoot" id="cmfoot"></div>
     </div>
     <button class="btn" id="share">Mandar no grupo</button>
     <div class="next">próxima letra em<b id="countdown">--:--:--</b></div>
+    <details class="recorte hidden" id="ontemPost"></details>
     <div class="block" id="rares"></div>
     <div class="block paper rank hidden" id="rank"></div>
     <div class="block paper" id="stats"></div>
@@ -362,7 +394,7 @@
     <p class="center dev" id="dev"></p>
   </section>
   <div class="support" id="support"><button type="button" data-k="sugerir">sugerir palavra</button>·<button type="button" data-k="erro">reportar erro</button>·<button type="button" data-k="ofensa">reportar ofensa</button></div>
-  <p class="credito">Parte das palavras vem do <a href="https://pt.wiktionary.org" target="_blank" rel="noopener">Wikcionário</a> (CC BY-SA 4.0). · <span id="versao">beta 0.2</span></p>
+  <p class="credito">Parte das palavras vem do <a href="https://pt.wiktionary.org" target="_blank" rel="noopener">Wikcionário</a> (CC BY-SA 4.0). · <span id="versao">beta 0.3</span></p>
   <div class="modal hidden" id="sup" role="dialog" aria-modal="true" aria-labelledby="supT"><div class="card" style="max-height:85vh;overflow:auto">
     <h3 id="supT"></h3><div class="ctx" id="supS"></div>
     <div class="opts"><button type="button" class="opt" data-k="sugerir">Sugestão</button><button type="button" class="opt" data-k="erro">Erro</button><button type="button" class="opt" data-k="ofensa">Ofensa</button></div>
@@ -378,7 +410,7 @@
 
 <script src="data.js?v=52"></script>
 <script src="config.js?v=16"></script>
-<script src="vote.js?v=19"></script>
+<script src="vote.js?v=20"></script>
 <script src="sorteio.js?v=14"></script>
 <script>
 const DICT = new Set(DICT_RAW.split(" "));
@@ -664,6 +696,7 @@ function stop(){
   const res = {day:dayKey, secs, answers, leaves};
   try{ localStorage.setItem("adedo-"+dayKey, JSON.stringify(res)); localStorage.removeItem(PLAY); }catch(e){}
   showResult(res);
+  renderOntem("ontemPost");
 }
 
 function showResult(res){
@@ -726,16 +759,142 @@ function showResult(res){
   renderVote();
   startCountdown();
   renderRank(total, heat, ratio);
+  renderCmFoot();
+  sendAnswersOf(scored);
   $("share").onclick = () => {
-    const sq = {t5:"⭐",t4:"🟪",t3:"🟩",t2:"🟨",t1:"⬜",t0:"⬛"};
-    // sem a letra: não estraga o dia de quem ainda vai jogar
-    const txt = `ADEDO ${BETA ? "beta" : "nº " + dayNum} · ${heat[1]}\n${scored.map(s=>sq[s.tier]).join("")}\n${total} pts · ⏱ ${fmt(res.secs)}`;
-    const full = txt + (rankPct != null ? ` · melhor que ${rankPct}%` : "") + "\nFaz mais que eu? " + location.origin + location.pathname;
+    // uma linha por categoria; sem a letra e sem as palavras (não estraga o dia de quem ainda vai jogar)
+    const full = shareText(scored, total, heat[1]);
     const copied = () => { $("share").textContent="Copiado! Manda no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
     if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(()=>{});   // celular: menu nativo (WhatsApp etc.)
     else if (navigator.clipboard) navigator.clipboard.writeText(full).then(copied, () => prompt("Copie o resultado:", full));
     else prompt("Copie o resultado:", full);
   };
+}
+
+// quadradinhos: batida 🟫 · esperta 🟦 · rara 🟨 · raríssima 🟥 · lendária ⭐ · não valeu ⬜ · branco ▫️
+const SQ = {t1:"🟫", t2:"🟦", t3:"🟨", t4:"🟥", t5:"⭐"};
+const ddmm = d => String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
+function shareText(scored, total, emoji){
+  const linhas = scored.map(s => s.ok ? `${SQ[s.tier]} ${s.pts}` : s.w ? "⬜" : "▫️");
+  return `Adedo ${numTxt} · ${ddmm(today)}\n${linhas.join("\n")}\n${total.toLocaleString("pt-BR")} pts ${emoji}\n${location.origin + location.pathname}`;
+}
+
+// ---------- Ritual diário ----------
+// letra → categorias de um dia qualquer (mesma conta do setupDay, com o próprio gerador do dia)
+function diaDe(key, letter){
+  const r = rng(seedOf(key)); r();   // setupDay gasta 1 número antes de embaralhar
+  const sh = a => a.map(x=>[r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  const R = retratoFor(key);
+  let sp = sh(catsFor(R, letter, true))[0] || null;
+  const junina = R.cats.find(c => R.meta[c].junho);
+  if (Number(key.slice(5,7)) === 6 && junina && countFor(R, junina, letter) >= MIN_WORDS) sp = junina;
+  let cl = [];
+  for (let tries = 0; tries < 30; tries++) {
+    cl = sp ? [sp] : [];
+    for (const c of sh(catsFor(R, letter))) {
+      if (cl.length >= N_CLASSES) break;
+      if (!cl.some(p => clash(R, p, c, letter))) cl.push(c);
+    }
+    if (cl.length >= N_CLASSES) break;
+  }
+  return {special: sp, cats: cl};
+}
+const yesterdayKey = keyOf(dateAt(OFFSET-1));
+const DEMO = LOCAL_DEV && PARAMS.has("demo");   // localhost/?demo: dados de mentira para conferir o visual
+
+// "Amanhã tem: {categoria}". A letra de amanhã ainda está em votação: se as 3 candidatas dão a mesma
+// categoria do dia, mostra ela; se não, mostra as possíveis (sem dizer qual letra dá qual).
+function amanhaTem(){
+  const cands = (DAYS && DAYS.cands[tomorrowKey]) || [];
+  const sps = [...new Set(cands.map(l => diaDe(tomorrowKey, l).special))];
+  const nomes = sps.filter(Boolean).sort((a,b) => a.localeCompare(b,"pt"));
+  if (!nomes.length) return "";
+  const b = nomes.map(n => `<b>${esc(n)}</b>`);
+  return "Amanhã tem: " + (b.length > 1 ? b.slice(0, -1).join(", ") + " ou " + b[b.length-1] : b[0]);
+}
+
+// sequência: dias seguidos jogados até hoje (ou até ontem, se hoje ainda não jogou)
+function jogados(){
+  const set = new Set();
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+    if (/^adedo-\d{4}-\d\d-\d\d$/.test(k)) { const r = JSON.parse(localStorage.getItem(k)); if (r && r.total != null) set.add(k.slice(6)); } } } catch(e){}
+  return set;
+}
+function sequencia(set){
+  let o = set.has(dayKey) ? OFFSET : OFFSET - 1, n = 0;
+  while (set.has(keyOf(dateAt(o)))) { n++; o--; }
+  return n;
+}
+function renderStreak(){
+  const set = jogados(), seq = sequencia(set);
+  const dias = [...Array(7)].map((_, i) => dateAt(OFFSET - 6 + i));
+  if (!seq && !dias.some(d => set.has(keyOf(d)))) return;   // ainda não tem histórico recente
+  const ini = "DSTQQSS";
+  $("streak").innerHTML = (seq ? `<span class="fogo">🔥 ${seq} ${seq === 1 ? "dia" : "dias"}</span>` : "") +
+    `<span class="cal" aria-label="últimos 7 dias">${dias.map(d => { const k = keyOf(d), on = set.has(k), hj = k === dayKey;
+      return `<span class="${on ? "on" : ""} ${hj ? "hj" : ""}" title="${ddmm(d)}">${ini[d.getDay()]}<b>${on ? "●" : hj ? "◌" : "○"}</b></span>`; }).join("")}</span>`;
+  $("streak").classList.remove("hidden");
+}
+
+// "N pessoas já jogaram hoje" (escondido enquanto N < 20)
+async function renderCount(force){
+  const n = DEMO ? 1287 : await Vote.jogaramHoje(dayKey, force);
+  const txt = n >= 20 ? `<b>${n.toLocaleString("pt-BR")}</b> pessoas já jogaram hoje` : "";
+  for (const id of ["countIntro", "countPost"]) { const el = $(id); if (!el) continue; el.innerHTML = txt; el.classList.toggle("hidden", !txt); }
+}
+
+// comanda: contador, sequência e amanhã tem
+function renderCmFoot(){
+  const am = amanhaTem();
+  $("cmfoot").innerHTML = `<div class="hidden" id="countPost"></div>` + (am ? `<div class="amanha">${am}</div>` : "") +
+    `<div>Volte amanhã para não quebrar a sequência 🔥</div>`;
+  renderCount(true);
+}
+function sendAnswersOf(scored){
+  Vote.sendAnswers(dayKey, scored.filter(s => s.ok).map(s => ({cat: s.c, word: norm(s.w), tier: +s.tier[1], grafia: s.w.trim().toLowerCase()})));
+}
+
+// "Ontem no Adedo": agregado de ontem, conferido no dicionário (o banco não sabe o que vale)
+let ontemHTML = null;
+async function carregaOntem(){
+  const Ly = DAYS && DAYS.letters[yesterdayKey];
+  if (!Ly) return null;
+  let rows = DEMO ? demoOntem(Ly) : await Vote.ontem(yesterdayKey);
+  if (!rows || !rows.length || Number(rows[0].jogadores) < 5) return null;
+  const dia = diaDe(yesterdayKey, Ly), cats = dia.cats;
+  const vale = r => cats.includes(r.cat) && r.word[0] === Ly && CATS[r.cat] && CATS[r.cat][r.word] === Number(r.tier);
+  rows = rows.filter(vale).map(r => ({...r, n: Number(r.n), tier: Number(r.tier)}));
+  if (!rows.length) return null;
+  const mais = cats.map(c => rows.filter(r => r.cat === c).sort((a,b) => b.n - a.n || a.word.localeCompare(b.word))[0]).filter(Boolean);
+  const rara = rows.filter(r => r.tier < 5).sort((a,b) => b.tier - a.tier || a.n - b.n || b.word.length - a.word.length)[0];
+  const lend = rows.filter(r => r.tier === 5).reduce((s,r) => s + r.n, 0);
+  // grafia com acento: a curada (RARAS) ou a mais digitada, desde que seja a mesma palavra
+  const curada = (c, w) => Object.values((typeof RARAS !== "undefined" && RARAS[c]) || {}).find(x => norm(x) === w);
+  const grafia = r => curada(r.cat, r.word) || (r.grafia && norm(r.grafia) === r.word ? r.grafia : r.word);
+  const W = r => `<b>${esc(grafia(r))}</b>`;
+  const li = [
+    ...mais.map(r => `<li>Mais dada em ${esc(r.cat)}: ${W(r)}</li>`),
+    rara ? `<li class="dest">A mais rara: ${W(rara)} (${esc(rara.cat)})</li>` : "",
+    `<li class="dest lend">${lend ? (lend === 1 ? "1 achou a lendária ★" : `${lend.toLocaleString("pt-BR")} acharam a lendária ★`) : "Ninguém achou a lendária ★ de ontem"}</li>`,
+  ];
+  return `<summary><h3>Ontem no Adedo</h3><span></span></summary>
+    <div class="dt">${ddmm(dateAt(OFFSET-1))} · letra ${Ly.toUpperCase()}</div><ul>${li.join("")}</ul>`;
+}
+async function renderOntem(id){
+  if (ontemHTML === null) ontemHTML = (await carregaOntem().catch(e => { console.warn("ontem", e); return null; })) || "";
+  const el = $(id);
+  if (!ontemHTML) { el.classList.add("hidden"); return; }
+  el.innerHTML = ontemHTML;
+  let aberto = true; try { aberto = localStorage.getItem("adedo-ontem-fechado") !== yesterdayKey; } catch(e){}
+  el.open = aberto;
+  el.ontoggle = () => { try { el.open ? localStorage.removeItem("adedo-ontem-fechado") : localStorage.setItem("adedo-ontem-fechado", yesterdayKey); } catch(e){} };
+  el.classList.remove("hidden");
+}
+function demoOntem(Ly){
+  const d = diaDe(yesterdayKey, Ly), out = [];
+  d.cats.forEach(c => Object.entries(CATS[c]).filter(([w]) => w[0] === Ly).slice(0, 40)
+    .forEach(([w,t], i) => out.push({cat: c, word: w, tier: t, n: t === 5 ? 3 : Math.max(1, 60 - i * 3 - t * 9), grafia: w === "saida de praia" ? "saída de praia" : null, jogadores: 812})));
+  return out;
 }
 
 const esc = x => String(x).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -941,8 +1100,12 @@ $("go").disabled = true;
   let savedRes = null;
   if (saved) { try { savedRes = JSON.parse(saved); } catch(e){ try{ localStorage.removeItem("adedo-"+dayKey); }catch(_){} } }   // registro corrompido: descarta
   let emJogo = null; try{ emJogo = JSON.parse(localStorage.getItem(PLAY)); }catch(e){}
-  if (savedRes && Array.isArray(savedRes.answers)) showResult(savedRes);
+  // a letra sorteada tem que bater com a conta do diaDe (que alimenta "Ontem" e "Amanhã tem")
+  if (isDev) { const d = diaDe(dayKey, L); if (d.special !== SPECIAL || d.cats.join() !== CLASSES.join()) console.warn("diaDe divergiu do setupDay", d, SPECIAL, CLASSES); }
+  renderStreak();
+  if (savedRes && Array.isArray(savedRes.answers)) { showResult(savedRes); renderOntem("ontemPost"); }   // já jogou hoje: direto na comanda
   else if (emJogo && typeof emJogo.at === "number" && emJogo.at <= Date.now()) start(emJogo);   // recarregou no meio: continua
+  else { renderCount(); renderOntem("ontemIntro"); }
   if (isDev) $("intro").insertAdjacentHTML("beforeend", `<p class="center dev">${$("dev").innerHTML}</p>`);
 })();
 </script>

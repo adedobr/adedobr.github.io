@@ -4,6 +4,8 @@
 const Vote = (() => {
   const cfg = window.ADEDO_CONFIG || {};
   const remote = !!(cfg.supabaseUrl && cfg.supabaseKey);
+  // testando em localhost: lê do banco, mas não grava placar/respostas (não suja o "Ontem" nem o contador)
+  const devHost = ["localhost", "127.0.0.1"].includes(location.hostname);
   // lê JSON do localStorage sem quebrar o jogo se o valor estiver corrompido (ou o storage bloqueado)
   const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   // chave nova (sb_publishable_…) vai só no header apikey; a antiga (JWT "eyJ…") também no Authorization
@@ -64,7 +66,7 @@ const Vote = (() => {
   // ---------- placar anônimo do dia (para o "melhor que X%") ----------
   // envia 1 vez por dia; o servidor recusa repetição e valores fora do possível
   async function sendScore(day, total, band) {
-    if (!remote) return false;
+    if (!remote || devHost) return false;
     const k = "adedo-sent-" + day;
     if (localStorage.getItem(k)) return true;
     try {
@@ -86,6 +88,51 @@ const Vote = (() => {
     return null;
   }
 
+  // ---------- ritual diário ----------
+  // respostas que valeram (para o "Ontem no Adedo" de amanhã): [{cat, word, tier, grafia}], 1 vez por dia
+  async function sendAnswers(day, rows) {
+    if (!remote || devHost || !rows.length) return false;
+    const k = "adedo-sentans-" + day;
+    if (localStorage.getItem(k)) return true;
+    const v = voterId();
+    try {
+      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/answers`, {
+        method: "POST", headers: { ...H, Prefer: "return=minimal" },
+        body: JSON.stringify(rows.slice(0, 6).map(x => ({ day, voter: v, cat: String(x.cat).slice(0, 60), word: String(x.word).slice(0, 60), tier: x.tier, grafia: String(x.grafia || "").slice(0, 60) || null }))),
+      });
+      if (r.ok || r.status === 409) { localStorage.setItem(k, "1"); return true; }
+    } catch (e) { console.warn("respostas offline", e); }
+    return false;
+  }
+  // agregado de um dia que já acabou: [{cat, word, tier, n, jogadores}] (null = sem banco/offline)
+  async function ontem(day) {
+    if (!remote) return null;
+    const k = "adedo-ontem-" + day, c = jget(k, null);
+    if (c && Date.now() - c.at < 10 * 60e3) return c.rows;   // cache de 10 min
+    try {
+      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/ontem`, { method: "POST", headers: H, body: JSON.stringify({ d: day }) });
+      if (!r.ok) return null;
+      const rows = await r.json();
+      try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), rows })); } catch (e) {}
+      return rows;
+    } catch (e) { console.warn("ontem offline", e); }
+    return null;
+  }
+  // quantas pessoas já jogaram hoje (cache de 1 min); force = acabou de jogar
+  async function jogaramHoje(day, force) {
+    if (!remote) return null;
+    const k = "adedo-count", c = jget(k, null);
+    if (!force && c && c.day === day && Date.now() - c.at < 60e3) return c.n;
+    try {
+      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/jogaram_hoje`, { method: "POST", headers: H, body: "{}" });
+      if (!r.ok) return null;
+      const n = Number(await r.json());
+      try { localStorage.setItem(k, JSON.stringify({ day, at: Date.now(), n })); } catch (e) {}
+      return n;
+    } catch (e) { console.warn("contador offline", e); }
+    return null;
+  }
+
   // ---------- suporte: sugerir palavra / reportar erro / reportar ofensa ----------
   async function report(rep) {
     const cut = (x, n) => x == null ? null : String(x).slice(0, n);   // o banco recusa acima do limite
@@ -101,5 +148,5 @@ const Vote = (() => {
     return true;
   }
 
-  return { remote, tallyRange, cast, myVote: day => localStorage.getItem(myVoteKey(day)), sendScore, dayStats, report };
+  return { remote, tallyRange, cast, myVote: day => localStorage.getItem(myVoteKey(day)), sendScore, dayStats, report, sendAnswers, ontem, jogaramHoje };
 })();
