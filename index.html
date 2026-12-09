@@ -99,6 +99,7 @@
   #intro{min-height:calc(100vh - 150px);min-height:calc(100svh - 150px);justify-content:space-between}
   .stage{flex:1;justify-content:center;padding:4vh 0 2vh}
   .firstline{margin-top:24px;font-size:15px;color:var(--cream);max-width:280px}
+  .stage .hl2.longo{white-space:nowrap;letter-spacing:0;padding:8px 10px;max-width:100%}
   .stage .hl2{margin-top:26px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 14px}
   .welcome{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
   .welcome h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--paper)}
@@ -309,7 +310,9 @@
   .recorte summary::-webkit-details-marker{display:none}
   .recorte summary h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;border-bottom:3px double var(--ink);padding-bottom:2px}
   .recorte summary span{font-family:var(--mono);font-size:12px;color:var(--mut);white-space:nowrap}
-  .recorte summary span::after{content:"abrir ▾"} .recorte[open] summary span::after{content:"fechar ▴"}
+  .recorte summary span::before{content:"▾ · "} .recorte[open] summary span::before{content:"▴ · "}
+  .recorte:not([open]){padding:10px 16px 8px}
+  .recorte:not([open]) summary h3{font-size:21px;border-bottom:0;padding-bottom:0}
   .recorte .dt{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--mut);margin-top:6px;text-transform:uppercase}
   .recorte ul{list-style:none;margin-top:8px;columns:1}
   .recorte li{font-size:15px;line-height:1.35;padding:6px 0;border-top:1px solid #CFC7B2}
@@ -810,7 +813,7 @@ function amanhaTem(){
   const nomes = sps.filter(Boolean).sort((a,b) => a.localeCompare(b,"pt"));
   if (!nomes.length) return "";
   const b = nomes.map(n => `<b>${esc(n)}</b>`);
-  return "Amanhã tem: " + (b.length > 1 ? b.slice(0, -1).join(", ") + " ou " + b[b.length-1] : b[0]);
+  return b.length > 1 ? "Amanhã pode cair: " + b.slice(0, -1).join(", ") + " ou " + b[b.length-1] : "Amanhã tem: " + b[0];
 }
 
 // sequência: dias seguidos jogados até hoje (ou até ontem, se hoje ainda não jogou)
@@ -877,17 +880,19 @@ async function carregaOntem(){
     rara ? `<li class="dest">A mais rara: ${W(rara)} (${esc(rara.cat)})</li>` : "",
     `<li class="dest lend">${lend ? (lend === 1 ? "1 achou a lendária ★" : `${lend.toLocaleString("pt-BR")} acharam a lendária ★`) : "Ninguém achou a lendária ★ de ontem"}</li>`,
   ];
-  return `<summary><h3>Ontem no Adedo</h3><span></span></summary>
-    <div class="dt">${ddmm(dateAt(OFFSET-1))} · letra ${Ly.toUpperCase()}</div><ul>${li.join("")}</ul>`;
+  return `<summary><h3>Ontem no Adedo</h3><span>${ddmm(dateAt(OFFSET-1))}</span></summary>
+    <div class="dt">letra ${Ly.toUpperCase()}</div><ul>${li.join("")}</ul>`;
 }
 async function renderOntem(id){
   if (ontemHTML === null) ontemHTML = (await carregaOntem().catch(e => { console.warn("ontem", e); return null; })) || "";
   const el = $(id);
   if (!ontemHTML) { el.classList.add("hidden"); return; }
   el.innerHTML = ontemHTML;
-  let aberto = true; try { aberto = localStorage.getItem("adedo-ontem-fechado") !== yesterdayKey; } catch(e){}
-  el.open = aberto;
-  el.ontoggle = () => { try { el.open ? localStorage.removeItem("adedo-ontem-fechado") : localStorage.setItem("adedo-ontem-fechado", yesterdayKey); } catch(e){} };
+  // tela inicial: começa fechado (uma linha); pós-jogo: começa aberto. Lembra a escolha da pessoa no dia.
+  const intro = id === "ontemIntro", k = intro ? "adedo-ontem-aberto" : "adedo-ontem-fechado";
+  let marcado = false; try { marcado = localStorage.getItem(k) === yesterdayKey; } catch(e){}
+  el.open = intro ? marcado : !marcado;
+  el.ontoggle = () => { try { (intro ? el.open : !el.open) ? localStorage.setItem(k, yesterdayKey) : localStorage.removeItem(k); } catch(e){} };
   el.classList.remove("hidden");
 }
 function demoOntem(Ly){
@@ -1081,7 +1086,10 @@ $("go").disabled = true;
   let veteran = false;
   try{ veteran = !!localStorage.getItem("adedo-seen") || Object.keys(localStorage).some(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)); }catch(e){}
   if (!veteran) { $("firstline").classList.remove("hidden"); novato = true; }
-  if (SPECIAL) { $("wspecial").textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); $("wspecial").classList.remove("hidden"); }
+  if (SPECIAL) { const w = $("wspecial"); w.textContent = "★ HOJE TEM: " + SPECIAL.toUpperCase(); w.classList.remove("hidden");
+    // texto longo: tira o espaçamento para caber numa linha (e só então reduz um pouco a fonte)
+    const caber = () => { w.style.fontSize = ""; for (let f = 12; w.scrollWidth > w.clientWidth && f > 10.5; f -= .5) w.style.fontSize = f - .5 + "px"; };
+    if (w.textContent.length > 30) { w.classList.add("longo"); caber(); if (document.fonts) document.fonts.ready.then(caber); } }
   $("howto").classList.remove("hidden");
   $("howto").onclick = () => { const s = $("sheet").classList.toggle("hidden"); $("howto").textContent = s ? "Como joga?" : "Fechar regras";
     if (!s) irParaSheet(); };
