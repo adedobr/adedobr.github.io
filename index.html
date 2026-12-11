@@ -22,6 +22,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var t=localStorage.getItem("adedo-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://gnovgzyevsjdciwdwqyt.supabase.co" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
   /* Visual: revista de passatempo (jogo) · show de auditório (letra) · comanda de boteco (resultado). */
@@ -267,7 +268,9 @@
   .fld input:focus-visible{outline:0}
   .fld{scroll-margin-top:80px;scroll-margin-bottom:110px}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-  @media (max-width:360px){ .plaque{width:200px;height:200px;font-size:150px} .total{font-size:38px} .row{grid-template-columns:minmax(0,1fr) 76px 40px} }
+  @media (max-width:360px){ .plaque{width:200px;height:200px;font-size:150px} .total{font-size:38px} .row{grid-template-columns:minmax(0,1fr) 76px 40px} .cmhead{letter-spacing:.04em} }
+  /* tela baixa (iPhone SE, 320×640): plaqueta menor para o VALENDO! grudado não cobrir o "Ontem no Adedo" */
+  @media (max-height:700px){ .plaque{width:190px;height:190px;font-size:140px;margin-top:14px} .stage{padding:2vh 0 1vh} }
   .hrw{display:flex;align-items:center;gap:12px}
   .totrow{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px}
   .carimbo-slot{padding:0 0 10px 6px}
@@ -299,14 +302,14 @@
   .streak .fogo{color:var(--gold);font-weight:600;letter-spacing:.04em;white-space:nowrap}
   .cal{display:flex;gap:6px}
   .cal span{display:flex;flex-direction:column;align-items:center;gap:1px;width:16px;font-size:12px;line-height:1.1;color:var(--cream2)}
-  .cal b{font-weight:400;font-size:13px;color:var(--edge)} .cal .on b{color:var(--gold)}
+  .cal b{font-weight:400;font-size:13px;color:#7F8BC4} .cal .on b{color:var(--gold)}
   .cal .hj b{color:var(--paper)}
   .count{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--cream2);margin-top:12px}
   .count b{color:var(--paper);font-weight:600}
   /* recorte de jornal sobre o fundo escuro */
   .recorte{background:#EDE7D6;color:var(--ink);padding:16px 16px 14px;transform:rotate(-.6deg);box-shadow:0 10px 26px rgba(0,0,0,.4);text-align:left;
     clip-path:polygon(0 3px,4% 0,9% 3px,15% 1px,22% 3px,30% 0,38% 2px,46% 0,55% 3px,63% 1px,71% 3px,79% 0,87% 2px,94% 0,100% 3px,100% calc(100% - 2px),95% 100%,88% calc(100% - 3px),80% 100%,72% calc(100% - 2px),63% 100%,55% calc(100% - 3px),46% 100%,37% calc(100% - 2px),29% 100%,20% calc(100% - 3px),12% 100%,5% calc(100% - 2px),0 100%)}
-  .recorte summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:32px}
+  .recorte summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
   .recorte summary::-webkit-details-marker{display:none}
   .recorte summary h3{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;border-bottom:3px double var(--ink);padding-bottom:2px}
   .recorte summary span{font-family:var(--mono);font-size:12px;color:var(--mut);white-space:nowrap}
@@ -322,6 +325,10 @@
   .cmfoot{font-size:12px;line-height:1.5;text-align:center;color:var(--mut);display:flex;flex-direction:column;gap:4px}
   .cmfoot b{color:var(--ink);font-weight:600}
   .cmfoot .amanha{font-size:13px;color:var(--ink)} .cmfoot .amanha b{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--blue)}
+  /* reunião final (UX): iOS não dá zoom em campo ≥16px; fundo parado com o modal aberto; foco visível na folha clara */
+  .modal input,.modal select,.modal textarea{font-size:16px}
+  html:has(#sup:not(.hidden)){overflow:hidden}
+  body[data-s=game] :focus-visible{outline-color:var(--blue)}
 </style>
 </head>
 <body data-s="intro">
@@ -334,7 +341,7 @@
   </div>
   <div class="gbar">
     <div><span class="brand">Adedo</span><span class="gnum" id="gnum"></span></div>
-    <div class="hrw"><div class="hr" id="hr"><span id="htime">0:00</span><span id="hbonus">×2,0</span></div><div class="selo" id="selo" aria-label="letra do dia">?</div></div>
+    <div class="hrw"><div class="hr" id="hr" title="tempo e bônus de rapidez" aria-label="tempo e bônus de rapidez"><span id="htime">0:00</span><span id="hbonus">×2,0</span></div><div class="selo" id="selo" aria-label="letra do dia">?</div></div>
   </div>
 </div></header>
 <main>
@@ -345,6 +352,7 @@
       <p class="firstline hidden" id="firstline">Pense na palavra que ninguém mais vai pensar.</p>
       <div class="hl2 hidden" id="wspecial"></div>
       <div class="count hidden" id="countIntro"></div>
+      <div class="count hidden" id="contaN1"></div>
     </div>
     <details class="recorte hidden" id="ontemIntro"></details>
     <!-- quem chega pela primeira vez: tutorial -->
@@ -354,12 +362,12 @@
         <li><span>Uma <b>letra</b> por dia, igual pra todo mundo. Seis categorias.</span></li>
         <li><span>Palavra <b>rara</b> vale mais. Longa também.</span></li>
         <li class="pills"><span class="pill t1">batida ×1</span><span class="pill t2">esperta ×2</span><span class="pill t3">rara ×3</span><span class="pill t4">raríssima ×4</span></li>
-        <li><span>Seja <b>rápido</b>. Preencher as 6 dá <b>+30%</b>.</span></li>
+        <li><span>Seja <b>rápido</b>: o bônus começa em <b>×2</b> e vai caindo. Preencher as 6 dá <b>+30%</b>.</span></li>
         <li><span>Aperte <b>STOP!</b> para entregar.</span></li>
       </ol>
-      <p class="fine">Só vale palavra de verdade.<br>Saiu da aba? Perde metade.</p>
+      <p class="fine">Só vale palavra de verdade, escrita certinho<br>(acento e hífen não contam).<br>Saiu da aba? Perde metade.</p>
     </div>
-    <button class="btn" id="go">Valendo!</button>
+    <button class="btn" id="go">Sorteando a letra…</button>
     <button class="linkbtn hidden" id="howto">Como joga?</button>
   </section>
 
@@ -397,35 +405,50 @@
     <p class="center dev" id="dev"></p>
   </section>
   <div class="support" id="support"><button type="button" data-k="sugerir">sugerir palavra</button>·<button type="button" data-k="erro">reportar erro</button>·<button type="button" data-k="ofensa">reportar ofensa</button></div>
-  <p class="credito">Parte das palavras vem do <a href="https://pt.wiktionary.org" target="_blank" rel="noopener">Wikcionário</a> (CC BY-SA 4.0). · <span id="versao">beta 0.3</span></p>
-  <div class="modal hidden" id="sup" role="dialog" aria-modal="true" aria-labelledby="supT"><div class="card" style="max-height:85vh;overflow:auto">
+  <p class="credito">Parte das palavras vem do <a href="https://pt.wiktionary.org" target="_blank" rel="noopener">Wikcionário</a> (CC BY-SA 4.0). · <span id="versao">beta 0.4</span></p>
+  <div class="modal hidden" id="sup" role="dialog" aria-modal="true" aria-labelledby="supT"><div class="card" style="max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain">
     <h3 id="supT"></h3><div class="ctx" id="supS"></div>
     <div class="opts"><button type="button" class="opt" data-k="sugerir">Sugestão</button><button type="button" class="opt" data-k="erro">Erro</button><button type="button" class="opt" data-k="ofensa">Ofensa</button></div>
-    <select id="supP" class="opt hidden"></select>
-    <input id="supW" class="opt" placeholder="palavra" maxlength="60" autocomplete="off">
-    <select id="supC" class="opt"></select>
-    <textarea id="supX" maxlength="280" placeholder="Quer explicar? (opcional)"></textarea>
+    <select id="supP" class="opt hidden" aria-label="palavra da partida"></select>
+    <input id="supW" class="opt" placeholder="palavra" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="none" aria-label="palavra">
+    <select id="supC" class="opt" aria-label="categoria (opcional)"></select>
+    <textarea id="supX" maxlength="280" placeholder="Quer explicar? (opcional)" aria-label="explicação (opcional)"></textarea>
     <div class="support">não coloque dados pessoais</div>
     <div class="acts"><button type="button" class="btn" id="supGo">Enviar</button><button type="button" class="linkbtn quiet" id="supNo">Cancelar</button></div>
   </div></div>
   <button class="tbtn" id="theme" type="button"></button>
 </main>
 
-<script src="data.js?v=58"></script>
+<script src="data.js?v=59"></script>
 <script src="config.js?v=16"></script>
-<script src="vote.js?v=20"></script>
+<script src="vote.js?v=21"></script>
 <script src="sorteio.js?v=15"></script>
 <script>
-const DICT = new Set(DICT_RAW.split(" "));
+// dicionário (só serve para dizer "essa palavra não existe") vem em data-dict.js, carregado depois da primeira tela
+let DICT = null;
+function carregaDict(){
+  if (carregaDict.p) return carregaDict.p;
+  return carregaDict.p = new Promise(ok => {
+    const s = document.createElement("script");
+    s.src = "data-dict.js?v=1";
+    s.onload = () => { try { DICT = new Set(DICT_RAW.split(" ")); } catch(e){} ok(); };
+    s.onerror = () => ok();
+    document.head.appendChild(s);
+  });
+}
 const N_CLASSES = 6, MIN_WORDS = 8, MIN_HARD = 5, COMPLETE_BONUS = 1.3, TAB_PENALTY = 0.5;
 
 // ---------- Utilidades ----------
 // hífen e apóstrofo valem como espaço: "joão-de-barro" = "joão de barro", "mãe-d'água" = "mãe d água"
-const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’]/g," ").trim().replace(/\s+/g," ");
-// reindexa as categorias com a mesma regra (também aceita "dagua" sem o apóstrofo)
-for (const c of Object.keys(CATS)) {
-  const idx = {};
-  for (const [w,t] of Object.entries(CATS[c])) for (const k of [norm(w), norm(w.replace(/'/g,""))]) idx[k] = Math.max(idx[k]||0, t);
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[\-‐-―'‘’´`]/g," ").replace(/[.,;:!?]/g,"").trim().replace(/\s+/g," ");   // ponto some ("Belo Horizonte."); travessão e acento solto valem como hífen/apóstrofo
+// reindexa as categorias com a mesma regra (também aceita "dagua" sem o apóstrofo).
+// Chave já limpa (só a-z, 0-9 e um espaço entre palavras) não muda no norm(): pula a conta (resultado idêntico, ~2x mais rápido).
+if (typeof CATS_NORM === "undefined") for (const c of Object.keys(CATS)) {
+  const idx = {}, LIMPA = /^[a-z0-9]+( [a-z0-9]+)*$/;
+  for (const [w,t] of Object.entries(CATS[c])) {
+    if (LIMPA.test(w)) { idx[w] = Math.max(idx[w]||0, t); continue; }
+    for (const k of [norm(w), norm(w.replace(/'/g,""))]) idx[k] = Math.max(idx[k]||0, t);
+  }
   CATS[c] = idx;
 }
 const lettersOf = s => norm(s).replace(/[^a-z]/g,"").length;
@@ -433,7 +456,11 @@ function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let 
 const PARAMS = new URLSearchParams(location.search);
 const LOCAL_DEV = ["localhost","127.0.0.1"].includes(location.hostname);
 const OFFSET = LOCAL_DEV ? (parseInt(PARAMS.get("d")) || 0) : 0;   // ?d=1 avança um dia (só em localhost)
-const dateAt = off => new Date(Date.now() + off * 864e5);
+// o dia do jogo é o de Brasília (UTC-3, sem horário de verão desde 2019), igual ao servidor (votos, placar, respostas).
+// Devolve o meio-dia desse dia no relógio local: getDate/getMonth/getDay dão a data de Brasília
+// e somar dias nunca pula nem repete data por causa de horário de verão de outro país.
+const BRT = 3 * 36e5;
+const dateAt = off => { const b = new Date(Date.now() - BRT + off * 864e5); return new Date(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate(), 12); };
 const keyOf = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const seedOf = key => Number(key.replace(/-/g,""));
 const today = dateAt(OFFSET);
@@ -535,15 +562,20 @@ async function resolveLetters(upToOffset){
   const t0 = Math.floor((EPOCH - Date.UTC(dateAt(0).getFullYear(), dateAt(0).getMonth(), dateAt(0).getDate())) / 864e5);
   const days = []; for (let o = upToOffset >= t0 ? t0 : upToOffset-8; o <= upToOffset+1; o++) days.push(keyOf(dateAt(o)));
   const tally = await Vote.tallyRange(days[0], days[days.length-1]);
+  // letras de dias que já começaram não mudam mais: ficam guardadas para quando a votação não responder
+  let memo = {}; try { memo = JSON.parse(localStorage.getItem("adedo-letras")) || {}; } catch(e){}
+  const hojeK = keyOf(dateAt(upToOffset));
   const letters = {}, cands = {};
   days.forEach((k,i) => {
     const hist = days.slice(Math.max(0,i-7), i).map(d => letters[d]);
     cands[k] = candidatesFor(k, hist);
     const t = tally[k] || {};
     const best = cands[k].filter(l => t[l] > 0).sort((a,b) => t[b]-t[a] || cands[k].indexOf(a)-cands[k].indexOf(b))[0];
-    letters[k] = best || cands[k][0];
+    letters[k] = (tally.falhou && k <= hojeK && memo[k]) || best || cands[k][0];
   });
-  return { letters, cands, tally };
+  if (!tally.falhou && !OFFSET) { const m = {}; days.filter(k => k <= hojeK).slice(-9).forEach(k => m[k] = letters[k]); try { localStorage.setItem("adedo-letras", JSON.stringify(m)); } catch(e){} }
+  // semRede: não deu para confirmar a letra de hoje (nem pela votação nem pela memória)
+  return { letters, cands, tally, semRede: !!tally.falhou && !memo[hojeK] };
 }
 
 let L, LETTER, CLASSES, PAR, DAYS, SPECIAL;
@@ -588,16 +620,82 @@ const HEAT = [[0.33,"🥶","Gelado"],[0.62,"😐","Morno"],[1.13,"🙂","Na méd
 const heatOf = r => HEAT.find(h => r < h[0]);
 const median = a => { a = a.slice().sort((x,y)=>x-y); return a.length ? a[Math.floor(a.length/2)] : 0; };
 const fmt = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-const exists = n => DICT.has(n) || n.split(/[ -]/).every(p => DICT.has(p));
+const exists = n => !DICT || DICT.has(n) || n.split(/[ -]/).every(p => DICT.has(p));   // sem dicionário ainda: não acusa "não existe" (vale 0 do mesmo jeito)
 
+// mensagens do campo: variação fixa por palavra (hash), para não piscar enquanto digita.
+// Não prometem correção: só vale a grafia exata (acento, hífen e espaço não contam).
+const pick = (arr, s) => arr[[...s].reduce((h,ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % arr.length];
+const MSG_NAOEXISTE = ["não conheço essa. Confere a grafia?", "não achei essa. Escreveu certinho?"];
+const MSG_CATEGORIA = ["existe, mas não nessa categoria", "boa palavra, categoria errada"];
+const MSG_REPETIDA = ["repeteco não vale", "já usou essa, malandragem"];
+const LEND_PADRAO = ["Essa nem o dicionário lembrava.", "Isso vai pro grupo, né?", "Pode printar, a gente deixa.", "Sua vó ficaria orgulhosa.", "Nem o dono do boteco lembrava."];
+// mensagem própria por lendária (chave = norm(palavra)); sem chave, sorteia uma padrão
+const LEND_MSG = {
+  "tatui": "Cavou na areia e achou.",
+  "maria fedida": "Fedeu, mas pontuou.",
+  "cagaita": "Direto do cerrado pra comanda.",
+  "cambuci": "Fruta que virou bairro de SP.",
+  "maria isabel": "Arroz com carne de sol. Respeito.",
+  "quibebe": "Sua vó tá batendo palma.",
+  "leite de onca": "Perigoso e lendário.",
+  "tiquira": "Cachaça de mandioca. Respeita!",
+  "umbuzada": "Geladinha de pontos.",
+  "repinique": "Entrou a bateria!",
+  "amolador de faca": "Dá pra ouvir o apito daqui.",
+  "garrafeiro": "Compra garrafa, vende ponto.",
+  "fura bolo": "O dedo mais guloso da mão.",
+  "corpo seco": "Nem a terra quis. A comanda quis.",
+  "pisadeira": "Hoje não janta pesado, hein.",
+  "incelenca": "Arrepiou até o dicionário.",
+  "bodeado": "Bodeado? Os pontos te acordaram.",
+  "pai d egua": "Égua! Pai d'égua mesmo.",
+  "pai degua": "Égua! Pai d'égua mesmo.",
+  "lei do ex": "A lei do ex nunca falha. Nem você.",
+  "zona do agriao": "O narrador gritou daqui.",
+  "mamae da rua": "A mamãe da rua deixou!",
+  "pera uva ou maca": "Pera, uva, maçã ou lendária?",
+  "azul calcinha": "Sem comentários. Só pontos.",
+  "cor de burro quando foge": "Ninguém sabe que cor é. Valeu.",
+  "banzo": "Palavra bonita demais.",
+  "borocoxo": "Tava borocoxô? Agora não tá mais.",
+  "retumbao": "Lá do Pará, direto pro pódio.",
+  "anarrie": "A quadrilha inteira virou pra você.",
+  "noivo fujao": "O noivo fugiu. Os pontos ficaram.",
+  "guaipeca": "Vira-lata gaúcho, bah!",
+  "emplasto sabia": "Cura tudo, até pontuação baixa.",
+  "galo do tempo": "Ficou azul: tempo bom pra você.",
+  "abrideira": "A primeira do dia. Saúde!",
+  "ovo colorido": "Ninguém sabe a idade dele.",
+  "hipopotamoio": "Tá cantando agora, né?",
+  "massaru": "Nem o Cebolinha lembrava.",
+  "bicho manjaleu": "Veio do fundo do baú.",
+  "caderno de caligrafia": "Letrinha bonita, nota dez.",
+  "interclasse": "A final da Copa da escola.",
+  "feliz natal": "E um próspero ano de pontos.",
+  "nao me toque": "Não me toque, mas me pontue.",
+  "passa e fica": "Passou e ficou na história.",
+  "sem peixe": "Sem peixe, com pontos.",
+  "varre sai": "Varreu a comanda.",
+  "ibis": "Pior time do mundo, melhor resposta.",
+  "boca de siri": "A gente não conta pra ninguém.",
+  "dar uma de joao sem braco": "Fingiu que não era com você. Era.",
+  "estrupicio": "Xingamento de vó, ponto de rei.",
+  "pamonha": "Pamonha fresquinha, lendária!",
+  "grosa": "Doze dúzias. Contou certinho.",
+  "papo de anjo": "Doce de convento, pontos do céu.",
+  "toucinho do ceu": "Nem é toucinho, mas é do céu.",
+  "giovanni improtta": "Felomenal!",
+  "beato salu": "O fim está próximo! Da partida.",
+};
+const lendMsg = n => "★ lendária! " + (LEND_MSG[n] || pick(LEND_PADRAO, n));
 function check(cls, word){
   const n = norm(word);
   if (!n) return {ok:false, pts:0, tier:"t0", msg:""};
-  if (n[0] !== L) return {ok:false, pts:0, tier:"t0", msg:"letra errada"};
-  const mult = CATS[cls][n];
-  if (mult) return {ok:true, pts:wordPts(n, mult, cls), tier:"t"+mult, msg: mult === 5 ? "★ lendária! Essa nem o dicionário lembrava." : "✓ " + TIER_NAME[mult]};
-  if (!exists(n)) return {ok:false, pts:0, tier:"t0", msg:"essa palavra não existe"};
-  return {ok:false, pts:0, tier:"t0", msg:"essa não vale nessa categoria"};
+  if (n[0] !== L) return {ok:false, pts:0, tier:"t0", msg:`é com ${LETTER}, chefia`, letra:true};
+  const mult = (CATS[cls] || {})[n];
+  if (mult) return {ok:true, pts:wordPts(n, mult, cls), tier:"t"+mult, msg: mult === 5 ? lendMsg(n) : "✓ " + TIER_NAME[mult]};
+  if (!exists(n)) return {ok:false, pts:0, tier:"t0", msg:pick(MSG_NAOEXISTE, n)};
+  return {ok:false, pts:0, tier:"t0", msg:pick(MSG_CATEGORIA, n)};
 }
 
 // mesma palavra em mais de uma categoria (ex.: "vermelho" em Cor e Bicho) só vale na primeira
@@ -607,7 +705,7 @@ function checkAll(answers){
     const r = check(a.c, a.w);
     if (!r.ok) return r;
     const k = norm(a.w);
-    if (used.has(k)) return {ok:false, pts:0, tier:"t0", msg:"já usou essa", rep:true};
+    if (used.has(k)) return {ok:false, pts:0, tier:"t0", msg:pick(MSG_REPETIDA, k), rep:true};
     used.add(k); return r;
   });
 }
@@ -617,11 +715,16 @@ const TIER_NAME = {1:"batida", 2:"esperta", 3:"rara", 4:"raríssima", 5:"lendár
 const TIER_LONG = {1:"todo mundo pensou", 2:"boa", 3:"pouca gente", 4:"ninguém pensou"};
 const DOTS = {1:"•", 2:"••", 3:"•••", 4:"••••", 5:"•••••"};
 const PHRASES = {
-  "🥶": ["Travou no 'stop', né?", "A letra venceu hoje.", "Amanhã a gente finge que isso não aconteceu.", "Deu branco geral? Acontece com os melhores.", "Hoje foi só aquecimento.", "A letra ganhou de lavada, mas amanhã tem revanche.", "Respira, toma uma água e volta amanhã.", "Até a vó teria ajudado mais, viu?"],
-  "😐": ["Respondeu o que todo mundo responde.", "Seguro. Seguro demais.", "Feijão com arroz. Alimenta, mas não surpreende.", "Jogou no modo econômico.", "Respondeu igual à tia do zap.", "Ninguém vai te zoar, mas ninguém vai te aplaudir também.", "Da próxima arrisca uma esquisitinha."],
-  "🙂": ["Tá pegando o jeito.", "Deu pra sentir um cheirinho de raridade.", "Tá esquentando!", "Mandou bem, dá pra contar pros amigos.", "Uma raridade aqui, outra ali… tô de olho.", "Mais um pouco e vira lenda do grupo.", "Bom de adedanha, hein?"],
-  "🌶️": ["Escolheu a dedo, hein.", "Seus amigos vão pedir revisão.", "Quem te ensinou essas, sua vó?", "Ardeu! Tá picante a partida.", "Vai ter print disso no grupo."],
-  "🔥": ["Isso aí é dicionário ou é você?", "Tem gente que vai acusar de cola.", "Chama o VAR, isso não é normal.", "Você engoliu um dicionário?", "Histórico. Pode se gabar sem moderação."],
+  "🥶": ["Travou no 'stop', né?", "A letra venceu hoje.", "Amanhã a gente finge que isso não aconteceu.", "Deu branco geral? Acontece com os melhores.", "Hoje foi só aquecimento.", "A letra ganhou de lavada, mas amanhã tem revanche.", "Respira, toma uma água e volta amanhã.", "Até a vó teria ajudado mais, viu?",
+    "Hoje a adedanha te adedou.", "Comanda zerada. Amanhã tem mais.", "Pastel de vento: bonito por fora."],
+  "😐": ["Respondeu o que todo mundo responde.", "Seguro. Seguro demais.", "Feijão com arroz. Alimenta, mas não surpreende.", "Jogou no modo econômico.", "Respondeu igual à tia do zap.", "Ninguém vai te zoar, mas ninguém vai te aplaudir também.", "Da próxima arrisca uma esquisitinha.",
+    "Batata frita de boteco: todo mundo pede.", "Jogou de chinelo e meia.", "Faltou um tempero de vó."],
+  "🙂": ["Tá pegando o jeito.", "Deu pra sentir um cheirinho de raridade.", "Tá esquentando!", "Mandou bem, dá pra contar pros amigos.", "Uma raridade aqui, outra ali… tô de olho.", "Mais um pouco e vira lenda do grupo.", "Bom de adedanha, hein?",
+    "Já dá pra pedir a saideira.", "Tá no páreo.", "Passou na média, com elogio de tia."],
+  "🌶️": ["Escolheu a dedo, hein.", "Seus amigos vão pedir revisão.", "Quem te ensinou essas, sua vó?", "Ardeu! Tá picante a partida.", "Vai ter print disso no grupo.",
+    "Pediu o especial da casa.", "O tio do pavê ficou com inveja.", "Faz palavra cruzada a caneta, né?"],
+  "🔥": ["Isso aí é dicionário ou é você?", "Tem gente que vai acusar de cola.", "Chama o VAR, isso não é normal.", "Você engoliu um dicionário?", "Histórico. Pode se gabar sem moderação.",
+    "Fecha a comanda e manda a conta pro grupo.", "A letra pediu arrego.", "Joga no grupo e sai correndo."],
 };
 const setHeader = st => { $("hdr").className = "s-" + st; document.body.dataset.s = st; window.scrollTo(0, 0); };
 
@@ -633,10 +736,10 @@ let t0 = 0, tick = null, leaves = 0, playing = false;
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
   // voltou ao app num outro dia (celular deixa a aba aberta dias): carrega a letra nova
-  if (!document.hidden && !playing && !OFFSET && keyOf(new Date()) !== dayKey) { location.reload(); return; }
+  if (!document.hidden && !playing && !OFFSET && keyOf(dateAt(0)) !== dayKey) { location.reload(); return; }
   if (!playing) return;
-  if (document.hidden) hiddenAt = performance.now();
-  else if (hiddenAt && performance.now() - hiddenAt > 2000) { leaves++; if (play) { play.leaves = leaves; savePlay(play); } }
+  if (document.hidden) hiddenAt = Date.now();   // relógio de parede: no iOS o performance.now() pode parar com a tela bloqueada
+  else if (hiddenAt && Date.now() - hiddenAt > 2000) { leaves++; if (play) { play.leaves = leaves; savePlay(play); } }
 });
 
 // partida em andamento fica salva: recarregar a página continua o relógio de onde estava
@@ -645,7 +748,7 @@ const PLAY = "adedo-play-" + dayKey;
 const savePlay = p => { try{ localStorage.setItem(PLAY, JSON.stringify(p)); }catch(e){} };
 let play = null;
 function start(resume){
-  play = resume || {at: Date.now(), leaves: 0, ans: {}};
+  play = resume || {at: Date.now(), leaves: 0, ans: {}, letra: L};
   if (resume) play.leaves = (play.leaves || 0) + 1;
   play.ans = play.ans || {};
   leaves = play.leaves || 0;
@@ -657,19 +760,20 @@ function start(resume){
   $("selo").textContent = LETTER; $("selo").classList.add("flip");
   playing = true;
   try{ localStorage.setItem("adedo-seen","1"); }catch(e){}
-  $("fields").innerHTML = CLASSES.map((c,i)=>`<div class="fld ${c===SPECIAL?"special":""}">${c===SPECIAL?'<div class="sptag">★ CATEGORIA DO DIA</div>':''}<label for="f${i}"><span>${c}${META[c].dificil ? '<span class="hard">difícil</span>' : ''}</span><span class="st" aria-live="polite"></span></label><input id="f${i}" data-c="${c}" autocomplete="off" spellcheck="false" placeholder="com ${LETTER}…"></div>`).join("");
+  $("fields").innerHTML = CLASSES.map((c,i)=>`<div class="fld ${c===SPECIAL?"special":""}">${c===SPECIAL?'<div class="sptag">★ CATEGORIA DO DIA</div>':''}<label for="f${i}"><span>${c}${(META[c] || {}).dificil ? '<span class="hard">difícil</span>' : ''}</span><span class="st" aria-live="polite"></span></label><input id="f${i}" data-c="${c}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="${i < CLASSES.length - 1 ? "next" : "done"}" placeholder="com ${LETTER}…"></div>`).join("");
   const inputs = [...document.querySelectorAll("#fields input")];
+  $("prog").textContent = `PREENCHA COM A LETRA ${LETTER} · 0 DE ${inputs.length}`;
   const validate = el => {
     const r = checkAll(inputs.map(x => ({c: x.dataset.c, w: x.value})))[inputs.indexOf(el)], st = el.previousElementSibling.querySelector(".st");
     // só acusa erro de existência/categoria depois que a pessoa sai do campo ou dá Enter
     const showErr = (el.dataset.touched || r.rep) && !r.ok && r.msg;
-    st.textContent = r.ok ? r.msg : (r.msg==="letra errada" || showErr ? r.msg : "");
+    st.textContent = r.ok ? r.msg : (r.letra || showErr ? r.msg : "");
     st.className = "st " + (r.ok ? "ok" : st.textContent ? "bad" : "");
     if (r.ok && +r.tier[1] >= 3 && el.dataset.pop !== r.tier) { el.dataset.pop = r.tier; st.classList.add(r.tier === "t5" ? "lend" : "pop"); }
     if (r.ok && r.tier === "t5") st.classList.add("t5");   // brilho dourado da lendária (CSS .st.ok.t5)
     el.className = r.ok ? "ok" : st.textContent ? "bad" : "";
     const feitas = checkAll(inputs.map(x => ({c: x.dataset.c, w: x.value}))).filter(r => r.ok).length;
-    $("stop").disabled = !feitas;
+    $("stop").disabled = !feitas && performance.now() - t0 < 90e3;   // depois de 1min30 dá para entregar mesmo sem nenhuma valendo
     $("prog").textContent = `PREENCHA COM A LETRA ${LETTER} · ${feitas} DE ${inputs.length}`;
     // a palavra repetida pode estar em outro campo: atualiza os vizinhos que repetem esta
     if (!el.dataset.viz) inputs.forEach(x => { if (x !== el && x.value) { x.dataset.viz = 1; validate(x); delete x.dataset.viz; } });
@@ -678,7 +782,7 @@ function start(resume){
     if (typeof play.ans[el.dataset.c] === "string") { el.value = play.ans[el.dataset.c].slice(0, 80); el.dataset.touched = 1; validate(el); }
     el.addEventListener("input", () => { delete el.dataset.touched; validate(el); play.ans[el.dataset.c] = el.value; savePlay(play); });
     el.addEventListener("blur", () => { el.dataset.touched = 1; validate(el); });
-    el.addEventListener("keydown", e => { if (e.key==="Enter") { el.dataset.touched = 1; validate(el); (inputs[i+1]||el).focus(); } });
+    el.addEventListener("keydown", e => { if (e.key==="Enter") { el.dataset.touched = 1; validate(el); inputs[i+1] ? inputs[i+1].focus() : el.blur(); } });
   });
   inputs[0].focus();
   t0 = performance.now() - Math.max(0, Date.now() - play.at);
@@ -688,6 +792,7 @@ function start(resume){
     $("htime").textContent = fmt(s);
     $("hbonus").textContent = "×" + b.toFixed(1).replace(".",",");
     $("hr").classList.toggle("low", b < 1);
+    if (s > 90) $("stop").disabled = false;
   }, 100);
 }
 
@@ -696,7 +801,7 @@ function stop(){
   playing = false;
   const secs = (performance.now()-t0)/1000;
   const answers = [...document.querySelectorAll("#fields input")].map(el => ({c:el.dataset.c, w:el.value.trim()}));
-  const res = {day:dayKey, secs, answers, leaves};
+  const res = {day:dayKey, secs, answers, leaves, letra: L};
   try{ localStorage.setItem("adedo-"+dayKey, JSON.stringify(res)); localStorage.removeItem(PLAY); }catch(e){}
   showResult(res);
   renderOntem("ontemPost");
@@ -738,7 +843,7 @@ function showResult(res){
   $("rows").innerHTML = scored.map(s => {
     const m = s.ok ? +s.tier[1] : 0;
     const tag = s.ok ? `<span class="tag ${s.tier}">${m === 5 ? "★ " : ""}${TIER_NAME[m]}</span>`
-                     : (s.w ? `<span class="tag t0">${s.rep ? "repetida" : "não valeu"}</span>` : `<span class="tag blank">deu branco</span>`);
+                     : (s.w ? `<span class="tag t0">${s.rep ? "repeteco" : "não valeu"}</span>` : `<span class="tag blank">deu branco</span>`);
     return `<div class="row ${s.c===SPECIAL?"special":""} ${s.ok?"":"miss"}"><div><div class="c">${esc(s.c)}</div><div class="w">${s.w ? esc(s.w) : "—"}</div></div>${tag}<span class="pts">${s.pts}</span></div>`;
   }).join("") + `<div class="support"><button type="button" id="supWrong">algo errado aqui? reportar</button></div>`;
   // (c) as que ninguém lembrou: 1 raríssima por categoria em que ficou em branco, errou ou foi no óbvio
@@ -766,9 +871,9 @@ function showResult(res){
   sendAnswersOf(scored);
   $("share").onclick = () => {
     // uma linha por categoria; sem a letra e sem as palavras (não estraga o dia de quem ainda vai jogar)
-    const full = shareText(scored, total, heat[1]);
-    const copied = () => { $("share").textContent="Copiado! Manda no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
-    if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(()=>{});   // celular: menu nativo (WhatsApp etc.)
+    const full = shareText(scored, total, heat[1], $("phrase").textContent);
+    const copied = () => { $("share").textContent="Copiado! Agora cola no grupo 😄"; setTimeout(()=>$("share").textContent="Mandar no grupo",2000); };
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) navigator.share({text: full}).catch(e => { if (e && e.name !== "AbortError" && navigator.clipboard) navigator.clipboard.writeText(full).then(copied, () => {}); });   // celular: menu nativo (WhatsApp etc.)
     else if (navigator.clipboard) navigator.clipboard.writeText(full).then(copied, () => prompt("Copie o resultado:", full));
     else prompt("Copie o resultado:", full);
   };
@@ -777,9 +882,11 @@ function showResult(res){
 // quadradinhos: batida 🟫 · esperta 🟦 · rara 🟨 · raríssima 🟥 · lendária ⭐ · não valeu ⬜ · branco ▫️
 const SQ = {t1:"🟫", t2:"🟦", t3:"🟨", t4:"🟥", t5:"⭐"};
 const ddmm = d => String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
-function shareText(scored, total, emoji){
+function shareText(scored, total, emoji, frase){
   const linhas = scored.map(s => s.ok ? `${SQ[s.tier]} ${s.pts}` : s.w ? "⬜" : "▫️");
-  return `Adedo ${numTxt} · ${ddmm(today)}\n${linhas.join("\n")}\n${total.toLocaleString("pt-BR")} pts ${emoji}\n${location.origin + location.pathname}`;
+  const seq = sequencia(jogados());
+  return `Adedo ${numTxt} · ${ddmm(today)}${seq >= 2 ? ` · 🔥 ${seq} dias` : ""}\n${linhas.join("\n")}\n${total.toLocaleString("pt-BR")} pts ${emoji}` +
+    (frase ? `\n“${frase}”` : "") + `\nFaz mais que eu? ${location.origin + location.pathname}`;
 }
 
 // ---------- Ritual diário ----------
@@ -834,7 +941,7 @@ function renderStreak(){
   if (!seq && !dias.some(d => set.has(keyOf(d)))) return;   // ainda não tem histórico recente
   const ini = "DSTQQSS";
   $("streak").innerHTML = (seq ? `<span class="fogo">🔥 ${seq} ${seq === 1 ? "dia" : "dias"}</span>` : "") +
-    `<span class="cal" aria-label="últimos 7 dias">${dias.map(d => { const k = keyOf(d), on = set.has(k), hj = k === dayKey;
+    `<span class="cal" role="img" aria-label="últimos 7 dias: jogou ${dias.filter(d => set.has(keyOf(d))).length} de 7">${dias.map(d => { const k = keyOf(d), on = set.has(k), hj = k === dayKey;
       return `<span class="${on ? "on" : ""} ${hj ? "hj" : ""}" title="${ddmm(d)}">${ini[d.getDay()]}<b>${on ? "●" : hj ? "◌" : "○"}</b></span>`; }).join("")}</span>`;
   $("streak").classList.remove("hidden");
 }
@@ -847,10 +954,13 @@ async function renderCount(force){
 }
 
 // comanda: contador, sequência e amanhã tem
+const MARCOS = {7: "Uma semana seguida! Já pode pedir música no boteco.", 30: "Um mês seguido! Já tem cadeira cativa no balcão.", 100: "100 dias seguidos! O dono do boteco quer te contratar."};
 function renderCmFoot(){
-  const am = amanhaTem();
+  const am = amanhaTem(), set = jogados(), seq = sequencia(set), falta = 1 - dayNum;
+  const fogo = MARCOS[seq] ? `🔥 ${MARCOS[seq]}` : seq >= 2 ? `🔥 <b>${seq} dias</b> seguidos. Amanhã tem letra nova, não deixa apagar.` : seq === 1 ? "Primeiro dia da sequência! Volta amanhã pra não apagar o fogo&nbsp;🔥" : "Amanhã tem letra nova. Volta pra começar a sequência&nbsp;🔥";
+  const selo = BETA ? (falta === 1 ? "<b>Amanhã</b> é o Adedo nº 1!" : `faltam <b>${falta} dias</b> pro Adedo nº 1 · 01/01`) : set.has("2027-01-01") ? "🎖️ <b>Fundador</b> · jogou o Adedo nº 1" : "";
   $("cmfoot").innerHTML = `<div class="hidden" id="countPost"></div>` + (am ? `<div class="amanha">${am}</div>` : "") +
-    `<div>Volte amanhã para não quebrar a sequência 🔥</div>`;
+    `<div>${fogo}</div>` + (selo ? `<div>${selo}</div>` : "");
   renderCount(true);
 }
 function sendAnswersOf(scored){
@@ -873,12 +983,14 @@ async function carregaOntem(){
   const lend = rows.filter(r => r.tier === 5).reduce((s,r) => s + r.n, 0);
   // grafia com acento: a curada (RARAS) ou a mais digitada, desde que seja a mesma palavra
   const curada = (c, w) => Object.values((typeof RARAS !== "undefined" && RARAS[c]) || {}).find(x => norm(x) === w);
-  const grafia = r => curada(r.cat, r.word) || (r.grafia && norm(r.grafia) === r.word ? r.grafia : r.word);
+  // grafia digitada: só letras (com ou sem acento), espaço, hífen e apóstrofo; barra acento empilhado ("Zalgo") e caractere invisível
+  const grafia = r => { const g = r.grafia ? String(r.grafia).normalize("NFC") : "";
+    return curada(r.cat, r.word) || (/^[a-zà-öø-ÿ' -]+$/i.test(g) && norm(g) === r.word ? g : r.word); };
   const W = r => `<b>${esc(grafia(r))}</b>`;
   const li = [
     ...mais.map(r => `<li>Mais dada em ${esc(r.cat)}: ${W(r)}</li>`),
     rara ? `<li class="dest">A mais rara: ${W(rara)} (${esc(rara.cat)})</li>` : "",
-    `<li class="dest lend">${lend ? (lend === 1 ? "1 achou a lendária ★" : `${lend.toLocaleString("pt-BR")} acharam a lendária ★`) : "Ninguém achou a lendária ★ de ontem"}</li>`,
+    `<li class="dest lend">${lend ? (lend === 1 ? "1 pessoa achou a lendária ★" : `${lend.toLocaleString("pt-BR")} pessoas acharam a lendária ★`) : "Ninguém achou a lendária ★ de ontem. Segue escondida."}</li>`,
   ];
   return `<summary><h3>Ontem no Adedo</h3><span>${ddmm(dateAt(OFFSET-1))}</span></summary>
     <div class="dt">letra ${Ly.toUpperCase()}</div><ul>${li.join("")}</ul>`;
@@ -914,7 +1026,7 @@ async function renderRank(total, heat, ratio){
   const n = Number(st.n), pctEl = $("pct");
   pctEl.classList.remove("hidden");
   if (n < 30) {
-    pctEl.innerHTML = `<span class="mut">Você chegou cedo! Volte mais tarde pra ver sua posição.</span>`;
+    pctEl.innerHTML = `<span class="mut">Chegou cedo, hein! Volta mais tarde pra ver sua posição.</span>`;
     return;
   }
   const p = Math.round(100 * Number(st.below) / (n - 1));
@@ -925,7 +1037,7 @@ async function renderRank(total, heat, ratio){
   if (avg > 0) $("thermo").querySelector(".tscale span:nth-child(2)").innerHTML = `média de hoje <b>${avg}</b>`;
   const bins = st.bins.map(Number), w = Number(st.w), mx = Math.max(1, ...bins), me = Math.min(9, Math.floor(total / w));
   $("rank").classList.remove("hidden");
-  $("rank").innerHTML = `<h3>como foi o dia</h3><div class="sub">${n.toLocaleString("pt-BR")} jogadores até agora</div>
+  $("rank").innerHTML = `<h3>Como foi o dia</h3><div class="sub">${n.toLocaleString("pt-BR")} jogadores até agora</div>
     <div class="hist" style="--n:10;height:64px">${bins.map((c,i) => `<div class="col ${i===me?"me":""}">${i===me?"<span>você</span>":""}<i style="height:${Math.round(100*c/mx)}%"></i></div>`).join("")}</div>
     <div class="histlab" style="display:flex;justify-content:space-between;font-size:15px"><span>0</span><span>${w*10}+</span></div>`;
 }
@@ -941,7 +1053,7 @@ function supSet(k){
   supKind = k;
   $("supT").textContent = SUP[k][0]; $("supS").textContent = SUP[k][1];
   $("supW").placeholder = k === "sugerir" ? "qual palavra faltou?" : !$("supP").classList.contains("hidden") ? "ou digite outra palavra" : "qual palavra?";
-  $("sup").querySelectorAll(".opts .opt").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  $("sup").querySelectorAll(".opts .opt").forEach(b => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
 }
 function supLock(on){
   $("supW").readOnly = $("supC").disabled = on;
@@ -976,7 +1088,7 @@ $("supGo").onclick = async () => {
   $("supGo").disabled = true;
   const ok = await Vote.report({kind: supKind, cat: c || null, word: w || null, letter: LETTER.toLowerCase(), day: dayKey, text: x});
   if (!ok) { $("supGo").disabled = false; $("supGo").textContent = "Não deu, tenta de novo"; return; }
-  $("supT").textContent = SUP[supKind][2] + (Vote.remote ? "" : " (modo de teste: ficou só neste navegador)");
+  $("supT").textContent = SUP[supKind][2] + (isDev || !Vote.remote ? " (modo de teste: ficou só neste navegador)" : "");
   $("supS").textContent = "";
   setTimeout(supClose, 1600);
 };
@@ -984,11 +1096,11 @@ $("supGo").onclick = async () => {
 // (d) estatísticas: jogados · média · sequência · melhor (distribuição ao tocar)
 function renderStats(){
   const games = [];
-  for (let i = 0; i < localStorage.length; i++) {
+  try { for (let i = 0; i < localStorage.length; i++) {   // storage bloqueado (cookies desligados) não pode derrubar a comanda
     const k = localStorage.key(i);
     if (!/^adedo-\d{4}-\d\d-\d\d$/.test(k)) continue;
     try { const r = JSON.parse(localStorage.getItem(k)); if (r.total != null) games.push({day: k.slice(6), ...r}); } catch(e){}
-  }
+  } } catch(e){}
   const played = new Set(games.map(g => g.day));
   let seq = 0; for (let o = OFFSET; played.has(keyOf(dateAt(o))); o--) seq++;
   const before = games.some(g => g.day < dayKey);
@@ -996,30 +1108,37 @@ function renderStats(){
   const bestG = games.reduce((m,g) => (!m || g.total > m.total) ? g : m, null);
   const best = bestG ? `${bestG.heat ? `<em>${bestG.heat}</em>` : ""}${bestG.total}` : 0;
   let prev = 0; for (let o = OFFSET-2; played.has(keyOf(dateAt(o))); o--) prev++;   // sequência que terminou anteontem
-  const seqTxt = seq === 1 && prev >= 2 && !played.has(keyOf(dateAt(OFFSET-1))) ? `<div class="mut center">a sequência zerou, a letra não perdoa</div>` : "";
+  const seqTxt = seq === 1 && prev >= 2 && !played.has(keyOf(dateAt(OFFSET-1))) ? `<div class="mut center">a sequência zerou. Bora de novo, do dia 1.</div>` : "";
   const dist = HEAT.map(h => [h[1], games.filter(g => g.heat === h[1]).length]);
   const mx = Math.max(1, ...dist.map(d => d[1]));
   // primeira partida: média, melhor e sequência seriam todos o mesmo número, então só um recado
   if (games.length <= 1) {
-    $("stats").innerHTML = `<div class="first"><b>Primeira partida na caderneta!</b><br>Volte amanhã pra começar a sequência.</div>`;
+    $("stats").innerHTML = `<div class="first"><b>Primeira comanda aberta!</b><br>Volta amanhã que a sequência começa.</div>`;
     return;
   }
-  $("stats").innerHTML = `<div class="stats" id="stbtn">
+  $("stats").innerHTML = `<div class="stats" id="stbtn" role="button" tabindex="0" aria-expanded="false" aria-controls="dist" aria-label="estatísticas: toque para ver suas faixas">
       <div><b>${games.length}</b><span>jogados</span></div><div><b>${avg}</b><span>média</span></div>
-      <div><b>${seq}</b><span>${seq === 1 ? "dia seguido" : "dias seguidos"}</span></div><div><b>${best}</b><span>melhor</span></div></div>${seqTxt}
+      <div><b>${seq}</b><span>sequência</span></div><div><b>${best}</b><span>melhor</span></div></div>${seqTxt}
     <div class="dist hidden" id="dist">${dist.map(([e,n]) => `<div><span>${e}</span><i style="width:${Math.round(80*n/mx)}%"></i><span>${n}</span></div>`).join("")}</div>`;
-  $("stbtn").onclick = () => $("dist").classList.toggle("hidden");
+  const stb = $("stbtn"), tog = () => stb.setAttribute("aria-expanded", String(!$("dist").classList.toggle("hidden")));
+  stb.onclick = tog; stb.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } };
 }
 
 // (e) contagem para a nova letra (meia-noite local)
 let cdTimer = null;
 function startCountdown(){
   clearInterval(cdTimer);
+  // terminou a partida depois da meia-noite: a letra nova já saiu e a votação de "amanhã" já fechou
+  if (!OFFSET && keyOf(dateAt(0)) !== dayKey) {
+    $("countdown").closest(".next").textContent = "A letra nova já saiu. Recarregue a página para jogar.";
+    $("vote").classList.add("hidden");
+    return;
+  }
   const upd = () => {
-    const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
-    const s = Math.max(0, Math.floor((mid - now) / 1000));
+    const virou = !OFFSET && keyOf(dateAt(0)) !== dayKey;
+    const s = virou ? 0 : Math.floor((864e5 - (Date.now() - BRT) % 864e5) / 1000) % 86400;   // até a meia-noite de Brasília
     $("countdown").textContent = [s/3600, s%3600/60, s%60].map(x => String(Math.floor(x)).padStart(2,"0")).join(":");
-    if (s === 0 && !playing && !OFFSET) setTimeout(() => location.reload(), 1500);   // letra nova
+    if (virou && !playing) { clearInterval(cdTimer); setTimeout(() => location.reload(), 1500); }   // letra nova (não depende de cair no segundo 0)
   };
   upd(); cdTimer = setInterval(upd, 1000);
 }
@@ -1030,13 +1149,15 @@ function renderVote(){
   const cands = DAYS.cands[tomorrowKey], mine = Vote.myVote(tomorrowKey);
   const t = DAYS.tally[tomorrowKey] || {}, total = cands.reduce((s,l)=>s+(t[l]||0),0);
   $("vote").innerHTML = `<h3>${mine ? "Seu voto para amanhã" : "Vote na letra de amanhã"}</h3>
-    <div class="vbtns">${cands.map(l=>`<button class="vbtn ${mine===l?"mine":""}" data-l="${l}" ${mine?"disabled":""}>${l.toUpperCase()}</button>`).join("")}</div>
+    <div class="vbtns">${cands.map(l=>`<button type="button" class="vbtn ${mine===l?"mine":""}" data-l="${l}" aria-label="Votar na letra ${l.toUpperCase()}" aria-pressed="${mine===l}" ${mine?"disabled":""}>${l.toUpperCase()}</button>`).join("")}</div>
     ${mine ? cands.map(l=>`<div class="vbar"><span>${l.toUpperCase()}</span><i><b style="width:${total?Math.round(100*(t[l]||0)/total):0}%"></b></i><span>${t[l]||0}</span></div>`).join("")
            : `<div class="mut">A mais votada até meia-noite vira a letra de amanhã.</div>`}
-    ${Vote.remote || !isDev ? "" : `<div class="mut" style="font-size:12px">modo local: os votos ficam só neste navegador</div>`}`;
+    ${!isDev ? "" : `<div class="mut" style="font-size:12px">modo local: os votos ficam só neste navegador (e não entram na contagem)</div>`}`;
   $("vote").querySelectorAll(".vbtn").forEach(b => b.onclick = async () => {
+    const vb = $("vote").querySelectorAll(".vbtn");
+    vb.forEach(x => x.disabled = true); b.classList.add("mine");   // retorno imediato enquanto envia
     const r = await Vote.cast(tomorrowKey, b.dataset.l);
-    if (!r.ok) { alert(r.msg); return; }
+    if (!r.ok) { vb.forEach(x => x.disabled = false); b.classList.remove("mine"); alert(r.msg); return; }
     DAYS = await resolveLetters(OFFSET); renderVote();
   });
 }
@@ -1045,7 +1166,7 @@ function renderVote(){
 const setTheme = t => {
   document.documentElement.dataset.theme = t;
   try{ localStorage.setItem("adedo-theme", t); }catch(e){}
-  $("theme").textContent = t === "dark" ? "☀️ Tema claro" : "🌙 Tema escuro";
+  $("theme").textContent = t === "dark" ? "☀️ Jogar na folha clara" : "🌙 Jogar na folha escura";
   document.querySelector('meta[name=theme-color]').content = "#0B1230";
 };
 $("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -1069,19 +1190,36 @@ $("go").onclick = () => {
     return;
   }
   $("go").disabled = true;
+  // quem leu as regras está lá embaixo: volta para a plaqueta antes de revelar (é o momento do show)
+  const longe = $("plaque").getBoundingClientRect().top < 0;
+  if (longe) { $("sheet").classList.add("hidden"); window.scrollTo(0, 0); }
   $("plaqueL").textContent = LETTER; $("plaque").classList.add("reveal");
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(() => { $("go").disabled = false; start(); }, calmo ? 250 : 750);
+  setTimeout(() => { $("go").disabled = false; start(); }, calmo ? 250 : longe ? 1100 : 750);
 };
 $("stop").onclick = stop;
 $("go").disabled = true;
 (async () => {
   DAYS = await resolveLetters(OFFSET);
-  setupDay(DAYS.letters[dayKey]);
+  // quem já começou ou terminou o dia guarda a letra com que jogou (as respostas só fazem sentido com ela)
+  let letraFixa = null;
+  try { for (const k of ["adedo-"+dayKey, PLAY]) { const r = JSON.parse(localStorage.getItem(k)); if (r && /^[a-z]$/.test(r.letra || "")) { letraFixa = r.letra; break; } } } catch(e){}
+  if (DAYS.semRede && !letraFixa) {
+    // sem a votação não dá para saber a letra de hoje: melhor avisar do que dar uma letra diferente da de todo mundo
+    $("firstline").textContent = "Sem conexão. A letra de hoje sai da votação de ontem: confira a internet e tente de novo.";
+    $("firstline").classList.remove("hidden");
+    $("go").textContent = "Tentar de novo"; $("go").disabled = false;
+    $("go").onclick = () => location.reload();
+    return;
+  }
+  setupDay(letraFixa || DAYS.letters[dayKey]);
   $("edicao").textContent = "EDIÇÃO " + numTxt;
   $("gnum").textContent = numTxt;
+  if (!BETA) $("versao").textContent = "v1.0";
+  if (BETA) { const f = 1 - dayNum; $("contaN1").innerHTML = f === 1 ? "<b>Amanhã</b> é o Adedo nº 1!" : `faltam <b>${f} dias</b> pro Adedo nº 1 · 01/01`; $("contaN1").classList.remove("hidden"); }
   $("hdate").textContent = (today.toLocaleDateString("pt-BR", {weekday: "short"}).replace(".", "") + " · " + String(today.getDate()).padStart(2,"0") + " " + today.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")).toUpperCase();
-  $("go").disabled = false;
+  $("go").disabled = false; $("go").textContent = "Valendo!";
+  carregaDict();   // dicionário depois da primeira tela
   // tela da letra enxuta: só o gancho do dia; as regras ficam no "Como joga?"
   let veteran = false;
   try{ veteran = !!localStorage.getItem("adedo-seen") || Object.keys(localStorage).some(k => /^adedo-\d{4}-\d\d-\d\d$/.test(k)); }catch(e){}

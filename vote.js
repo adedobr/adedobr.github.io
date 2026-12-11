@@ -13,8 +13,8 @@ const Vote = (() => {
     ...(String(cfg.supabaseKey || "").startsWith("eyJ") ? { Authorization: "Bearer " + cfg.supabaseKey } : {}) };
 
   const voterId = () => {
-    let id = localStorage.getItem("adedo-voter");
-    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem("adedo-voter", id); }
+    let id = null; try { id = localStorage.getItem("adedo-voter"); } catch (e) {}
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); try { localStorage.setItem("adedo-voter", id); } catch (e) {} }
     return id;
   };
   const myVoteKey = day => "adedo-myvote-" + day;
@@ -29,12 +29,18 @@ const Vote = (() => {
       const blocos = [];
       for (let t = Date.parse(from + "T00:00:00Z"), fim = Date.parse(to + "T00:00:00Z"); t <= fim; t += 15 * 864e5)
         blocos.push([iso(t), iso(Math.min(t + 14 * 864e5, fim))]);
+      let falhou = false;
       await Promise.all(blocos.map(async ([a, b]) => {
-        try {
-          const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/vote_tally`, { method: "POST", headers: H, body: JSON.stringify({ d_from: a, d_to: b }) });
-          if (r.ok) for (const v of await r.json()) { (out[v.day] = out[v.day] || {})[v.letter] = Number(v.n); }
-        } catch (e) { console.warn("votação offline", e); }
+        for (let tentativa = 0; tentativa < 2; tentativa++) {   // uma segunda chance antes de desistir
+          try {
+            const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/vote_tally`, { method: "POST", headers: H, body: JSON.stringify({ d_from: a, d_to: b }) });
+            if (r.ok) { for (const v of await r.json()) { (out[v.day] = out[v.day] || {})[v.letter] = Number(v.n); } return; }
+          } catch (e) { console.warn("votação offline", e); }
+        }
+        falhou = true;
       }));
+      // sem a contagem, a letra calculada pode não ser a de todo mundo: quem chama decide o que fazer
+      if (falhou) out.falhou = true;
       return out;
     }
     for (let i = 0; i < localStorage.length; i++) {
@@ -47,20 +53,22 @@ const Vote = (() => {
   }
 
   async function cast(day, letter) {
-    if (localStorage.getItem(myVoteKey(day))) return { ok: false, msg: "Você já votou." };
-    if (remote) {
-      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/votes`, {
-        method: "POST", headers: { ...H, Prefer: "return=minimal" },
-        body: JSON.stringify({ day, letter, voter: voterId() }),
-      });
-      if (!r.ok && r.status !== 409) return { ok: false, msg: "Não deu para votar agora." };
-    } else {
-      const k = "adedo-votes-" + day, t = jget(k, {});
-      t[letter] = (t[letter] || 0) + 1;
-      localStorage.setItem(k, JSON.stringify(t));
-    }
-    localStorage.setItem(myVoteKey(day), letter);
-    return { ok: true };
+    try {
+      if (localStorage.getItem(myVoteKey(day))) return { ok: false, msg: "Você já votou." };
+      if (remote && !devHost) {   // localhost nunca vota no banco de produção
+        const r = await fetch(`${cfg.supabaseUrl}/rest/v1/votes`, {
+          method: "POST", headers: { ...H, Prefer: "return=minimal" },
+          body: JSON.stringify({ day, letter, voter: voterId() }),
+        });
+        if (!r.ok && r.status !== 409) return { ok: false, msg: "Não deu para votar agora." };
+      } else {
+        const k = "adedo-votes-" + day, t = jget(k, {});
+        t[letter] = (t[letter] || 0) + 1;
+        localStorage.setItem(k, JSON.stringify(t));
+      }
+      try { localStorage.setItem(myVoteKey(day), letter); } catch (e) {}
+      return { ok: true };
+    } catch (e) { console.warn("voto offline", e); return { ok: false, msg: "Sem conexão. Tenta votar de novo daqui a pouco." }; }
   }
 
   // ---------- placar anônimo do dia (para o "melhor que X%") ----------
@@ -68,7 +76,7 @@ const Vote = (() => {
   async function sendScore(day, total, band) {
     if (!remote || devHost) return false;
     const k = "adedo-sent-" + day;
-    if (localStorage.getItem(k)) return true;
+    try { if (localStorage.getItem(k)) return true; } catch (e) {}
     try {
       const r = await fetch(`${cfg.supabaseUrl}/rest/v1/scores`, {
         method: "POST", headers: { ...H, Prefer: "return=minimal" },
@@ -93,7 +101,7 @@ const Vote = (() => {
   async function sendAnswers(day, rows) {
     if (!remote || devHost || !rows.length) return false;
     const k = "adedo-sentans-" + day;
-    if (localStorage.getItem(k)) return true;
+    try { if (localStorage.getItem(k)) return true; } catch (e) {}
     const v = voterId();
     try {
       const r = await fetch(`${cfg.supabaseUrl}/rest/v1/answers`, {
@@ -137,7 +145,7 @@ const Vote = (() => {
   async function report(rep) {
     const cut = (x, n) => x == null ? null : String(x).slice(0, n);   // o banco recusa acima do limite
     const row = { ...rep, cat: cut(rep.cat, 60), word: cut(rep.word, 60), text: String(rep.text || "").slice(0, 280), voter: voterId() };
-    if (remote) {
+    if (remote && !devHost) {
       try {
         const r = await fetch(`${cfg.supabaseUrl}/rest/v1/reports`, { method: "POST", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify(row) });
         return r.ok || r.status === 409;   // 409 = já reportou essa palavra hoje
@@ -148,5 +156,5 @@ const Vote = (() => {
     return true;
   }
 
-  return { remote, tallyRange, cast, myVote: day => localStorage.getItem(myVoteKey(day)), sendScore, dayStats, report, sendAnswers, ontem, jogaramHoje };
+  return { remote, tallyRange, cast, myVote: day => { try { return localStorage.getItem(myVoteKey(day)); } catch (e) { return null; } }, sendScore, dayStats, report, sendAnswers, ontem, jogaramHoje };
 })();

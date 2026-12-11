@@ -2,6 +2,7 @@
 !.gitignore
 !index.html
 !data.js
+!data-dict.js
 !config.js
 !vote.js
 !sorteio.js
