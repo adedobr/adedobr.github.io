@@ -419,7 +419,7 @@
   <button class="tbtn" id="theme" type="button"></button>
 </main>
 
-<script src="data.js?v=59"></script>
+<script src="data.js?v=60"></script>
 <script src="config.js?v=16"></script>
 <script src="vote.js?v=21"></script>
 <script src="sorteio.js?v=15"></script>
@@ -430,7 +430,7 @@ function carregaDict(){
   if (carregaDict.p) return carregaDict.p;
   return carregaDict.p = new Promise(ok => {
     const s = document.createElement("script");
-    s.src = "data-dict.js?v=1";
+    s.src = "data-dict.js?v=2";
     s.onload = () => { try { DICT = new Set(DICT_RAW.split(" ")); } catch(e){} ok(); };
     s.onerror = () => ok();
     document.head.appendChild(s);
